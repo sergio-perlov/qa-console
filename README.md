@@ -1,7 +1,7 @@
 # QA Console
 
 [![CI](https://github.com/sergio-perlov/qa-console/actions/workflows/ci.yml/badge.svg)](https://github.com/sergio-perlov/qa-console/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/flask-3.x-000000?logo=flask&logoColor=white)
 ![pytest plugin](https://img.shields.io/badge/pytest-plugin-0A9EDC?logo=pytest&logoColor=white)
 ![Live via SSE](https://img.shields.io/badge/live-SSE-E3B854)

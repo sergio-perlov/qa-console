@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from fnmatch import fnmatch
 from pathlib import Path
@@ -226,7 +226,7 @@ FINAL_RESULTS = ("(SELECT * FROM results r WHERE NOT EXISTS (SELECT 1 FROM resul
 
 
 def _since(days: int) -> str:
-    return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
+    return (datetime.now(UTC) - timedelta(days=days)).isoformat(timespec="seconds")
 
 
 def overview(days: int = 14) -> dict:
@@ -568,13 +568,7 @@ def _load_catalog(repo_path: str | None) -> list[dict] | None:
     """Feature catalog from <repo>/qa-features.toml, or None when the repo has none."""
     if not repo_path or not (Path(repo_path) / FEATURES_FILE).is_file():
         return None
-    try:
-        import tomllib
-    except ImportError:  # Python 3.10
-        try:
-            import tomli as tomllib  # type: ignore[no-redef]
-        except ImportError:
-            return None
+    import tomllib
     with open(Path(repo_path) / FEATURES_FILE, "rb") as f:
         return tomllib.load(f).get("feature", [])
 

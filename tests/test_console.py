@@ -479,10 +479,7 @@ scenarios = [
     ("other", "Net pay shown", "z.py::t", "linked", '{ title = "Net pay shown", tests = ["z.py::t"] },'),
 ])
 def test_link_test_edits_only_the_right_feature(feature, scenario, test_id, what, expect):
-    try:
-        import tomllib
-    except ImportError:  # Python 3.10: same fallback as the app, tomli is a dependency there
-        import tomli as tomllib
+    import tomllib
 
     from qa_console.mcp import link_test
     text, got = link_test(CATALOG, feature, scenario, test_id)
