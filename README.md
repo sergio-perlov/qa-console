@@ -126,6 +126,21 @@ def test_something(record_property):
                                  "lines": {"OT150": {"expected": "23.59", "actual": "0"}}})
 ```
 
+### Screenshots, videos and Playwright traces
+
+The plugin uploads the files a test leaves behind and shows them on the failure page: screenshots as a
+gallery, videos in a player, traces and logs to download (`npx playwright show-trace trace.zip`).
+
+```bash
+QA_CONSOLE_URL=http://127.0.0.1:5000 pytest --screenshot only-on-failure --tracing retain-on-failure --video retain-on-failure
+```
+
+- Any file that appears in pytest-playwright's `--output` folder (default `test-results`) while a test runs
+  belongs to that attempt of the test. Other tools: point `QA_ARTIFACTS` at their folders (comma-separated).
+- A test can attach anything itself: `record_property("qa_attach", "path/to/file")` (or a list).
+- `QA_ATTACH=off` uploads nothing; the console rejects files over `QA_CONSOLE_MAX_ATTACH_MB` (100).
+- Files are stored in `<data dir>/attachments`, next to the database.
+
 ### CI: pick suites by diff on every push
 
 ```bash
@@ -141,6 +156,8 @@ curl -X POST "$QA_CONSOLE/api/hooks/push" -H 'Content-Type: application/json' \
 | PATCH | `/api/runs/<id>` | `{expected, status}` |
 | POST | `/api/runs/<id>/results` | one result or a list: `{test_id, status, duration, attempt, suite, area, markers, message, money, example}` |
 | POST | `/api/runs/<id>/finish` | `{status?}`; computed from results if omitted |
+| POST | `/api/runs/<id>/attachments?test_id=&name=&attempt=` | raw file body → stored file of that attempt |
+| GET | `/api/attachments/<id>` | the file (`?download=1` to save it) |
 | POST | `/api/runs/<id>/coverage` | `{total, areas: {name: percent}}` |
 | POST | `/api/hooks/push` | `{branch, base?, author?}` → diff, select, launch |
 | POST | `/api/impact` | `{branch}` or `{files: [...]}` → suites + reasons |
