@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "qa-console",
+      "runtimeExecutable": "/home/sergio/qa-console/.venv/bin/qa-console",
+      "runtimeArgs": ["--port", "5055"],
+      "port": 5055
+    }
+  ]
+}
