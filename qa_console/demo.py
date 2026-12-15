@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import json
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from . import analytics, create_app, db
 from .simulate import build_catalog, outcome
 
 rnd = random.Random(42)
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
+NOW = datetime.now(UTC).replace(microsecond=0)
 CAT = build_catalog()
 BY_SUITE: dict[str, list[dict]] = {}
 for t in CAT:
