@@ -20,7 +20,7 @@
       "common.tests_n": "{n} тестов", "common.goal": "ЦЕЛЬ", "common.of": "из {n}", "common.close": "Закрыть",
       "live.collecting": "собираю тесты…", "live.done_toast": "<b>{b}</b> · прогон #{id} завершён: {p} passed",
       "live.failed_part": ", <b>{f} failed</b>", "launched": "Прогон <b>#{id}</b> запущен на {b}",
-      "ov.title": "Качество на&nbsp;одном экране", "ov.sub": "{tests} тестов · {runs} прогонов за {days} дней · {branches} бранчей",
+      "ov.title": "Качество<br><em>на&nbsp;одном экране</em>", "ov.sub": "{tests} тестов · {runs} прогонов за {days} дней · {branches} бранчей",
       "ov.alltests": "Все тесты", "ov.passrate_foot": "{n} выполнений", "ov.money": "Деньги под риском",
       "ov.money_foot": "тестов: {n} · ≈ {y} в год", "ov.flaky": "Флаки", "ov.broken": "Сломаны", "ov.broken_foot": "падают ≥3 раз подряд",
       "ov.reg": "Бранчи с регрессией", "ov.reg_foot": "новые падения, не флаки", "ov.cov": "Покрытие", "ov.cov_prev": "к прошлому",
@@ -134,7 +134,7 @@
       "tok.border": "Обводка", "tok.hair": "Тонкие линии", "tok.accent": "Акцент", "tok.accent_ink": "Текст на акценте",
       "tok.side": "Сайдбар", "tok.side_ink": "Текст сайдбара", "tok.pass": "Статус: passed", "tok.fail": "Статус: failed",
       "tok.flaky": "Статус: флаки", "tok.skip": "Статус: skipped", "tok.run": "Статус: идёт",
-      "preset.mustard": "Горчица", "preset.graphite": "Графит", "preset.mint": "Мята", "preset.lavender": "Лаванда", "preset.coral": "Коралл",
+      "preset.editorial": "Editorial", "preset.mustard": "Горчица", "preset.graphite": "Графит", "preset.mint": "Мята", "preset.lavender": "Лаванда", "preset.coral": "Коралл",
     },
     en: {
       "nav.overview": "Dashboard", "nav.money": "Money at risk", "nav.runs": "Branches & runs", "nav.tests": "Tests",
@@ -154,7 +154,7 @@
       "common.of": "of {n}", "common.close": "Close",
       "live.collecting": "collecting tests…", "live.done_toast": "<b>{b}</b> · run #{id} finished: {p} passed",
       "live.failed_part": ", <b>{f} failed</b>", "launched": "Run <b>#{id}</b> started on {b}",
-      "ov.title": "Quality at&nbsp;a&nbsp;glance", "ov.sub": "{tests} tests · {runs} runs in {days} days · {branches} branches",
+      "ov.title": "Payroll quality<br><em>at&nbsp;a&nbsp;glance</em>", "ov.sub": "{tests} tests · {runs} runs in {days} days · {branches} branches",
       "ov.alltests": "All tests", "ov.passrate_foot": "{n} executions", "ov.money": "Money at risk",
       "ov.money_foot": "{n} tests · ≈ {y} a year", "ov.flaky": "Flaky", "ov.broken": "Broken", "ov.broken_foot": "failing ≥3 times in a row",
       "ov.reg": "Branches with regressions", "ov.reg_foot": "new failures, not flaky", "ov.cov": "Coverage", "ov.cov_prev": "vs previous",
@@ -268,7 +268,7 @@
       "tok.border": "Border", "tok.hair": "Hairlines", "tok.accent": "Accent", "tok.accent_ink": "Text on accent",
       "tok.side": "Sidebar", "tok.side_ink": "Sidebar text", "tok.pass": "Status: passed", "tok.fail": "Status: failed",
       "tok.flaky": "Status: flaky", "tok.skip": "Status: skipped", "tok.run": "Status: running",
-      "preset.mustard": "Mustard", "preset.graphite": "Graphite", "preset.mint": "Mint", "preset.lavender": "Lavender", "preset.coral": "Coral",
+      "preset.editorial": "Editorial", "preset.mustard": "Mustard", "preset.graphite": "Graphite", "preset.mint": "Mint", "preset.lavender": "Lavender", "preset.coral": "Coral",
     },
     he: {
       "nav.overview": "לוח בקרה", "nav.money": "כסף בסיכון", "nav.runs": "ענפים והרצות", "nav.tests": "בדיקות",
@@ -288,7 +288,7 @@
       "common.of": "מתוך {n}", "common.close": "סגור",
       "live.collecting": "אוסף בדיקות…", "live.done_toast": "<b>{b}</b> · הרצה #{id} הסתיימה: {p} עברו",
       "live.failed_part": ", <b>{f} נכשלו</b>", "launched": "הרצה <b>#{id}</b> החלה על {b}",
-      "ov.title": "איכות במבט&nbsp;אחד", "ov.sub": "{tests} בדיקות · {runs} הרצות ב־{days} ימים · {branches} ענפים",
+      "ov.title": "איכות<br><em>במבט&nbsp;אחד</em>", "ov.sub": "{tests} בדיקות · {runs} הרצות ב־{days} ימים · {branches} ענפים",
       "ov.alltests": "כל הבדיקות", "ov.passrate_foot": "{n} הרצות בדיקה", "ov.money": "כסף בסיכון",
       "ov.money_foot": "{n} בדיקות · ≈ {y} בשנה", "ov.flaky": "לא יציבות", "ov.broken": "שבורות", "ov.broken_foot": "נכשלות 3 פעמים ברצף ומעלה",
       "ov.reg": "ענפים עם רגרסיה", "ov.reg_foot": "כשלים חדשים, לא אקראיים", "ov.cov": "כיסוי", "ov.cov_prev": "לעומת הקודם",
@@ -402,7 +402,7 @@
       "tok.border": "מסגרת", "tok.hair": "קווים דקים", "tok.accent": "צבע הדגשה", "tok.accent_ink": "טקסט על הדגשה",
       "tok.side": "סרגל צד", "tok.side_ink": "טקסט סרגל הצד", "tok.pass": "סטטוס: עבר", "tok.fail": "סטטוס: נכשל",
       "tok.flaky": "סטטוס: לא יציב", "tok.skip": "סטטוס: דולג", "tok.run": "סטטוס: רץ",
-      "preset.mustard": "חרדל", "preset.graphite": "גרפיט", "preset.mint": "מנטה", "preset.lavender": "לבנדר", "preset.coral": "אלמוג",
+      "preset.editorial": "Editorial", "preset.mustard": "חרדל", "preset.graphite": "גרפיט", "preset.mint": "מנטה", "preset.lavender": "לבנדר", "preset.coral": "אלמוג",
     },
   };
   const LOCALE = { ru: "ru-RU", en: "en-US", he: "he-IL" };
