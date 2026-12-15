@@ -5,6 +5,8 @@ import json
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from fnmatch import fnmatch
+from pathlib import Path
 
 from . import db
 
@@ -555,3 +557,73 @@ def quality(days: int = 14) -> dict:
         "top_failures": ov["top_failures"],
         "days": days,
     }
+
+
+# ---------------------------------------------------------------- feature coverage
+
+FEATURES_FILE = "qa-features.toml"
+
+
+def _load_catalog(repo_path: str | None) -> list[dict] | None:
+    """Feature catalog from <repo>/qa-features.toml, or None when the repo has none."""
+    if not repo_path or not (Path(repo_path) / FEATURES_FILE).is_file():
+        return None
+    try:
+        import tomllib
+    except ImportError:  # Python 3.10
+        try:
+            import tomli as tomllib  # type: ignore[no-redef]
+        except ImportError:
+            return None
+    with open(Path(repo_path) / FEATURES_FILE, "rb") as f:
+        return tomllib.load(f).get("feature", [])
+
+
+def _matches(test_id: str, pattern: str) -> bool:
+    return test_id == pattern or test_id.startswith(pattern + "[") or fnmatch(test_id, pattern)
+
+
+def feature_coverage(repo_path: str | None, catalog: list[dict] | None = None) -> dict:
+    """Which product features are covered by tests, and how those tests are doing now.
+
+    A scenario is one of:
+      passing  – it has tests and their latest results all passed
+      failing  – it has tests and at least one failed last time (a bug, or a broken test)
+      not_run  – tests are listed but have not run yet
+      gap      – no test checks it
+    Feature coverage = scenarios with tests that have run / all scenarios.
+    """
+    catalog = catalog if catalog is not None else _load_catalog(repo_path)
+    if catalog is None:
+        return {"configured": False, "file": FEATURES_FILE, "features": [], "total": None}
+    latest = {r["test_id"]: r["last_status"] for r in db.rows("SELECT test_id, last_status FROM tests")}
+    features, counts = [], {"passing": 0, "failing": 0, "not_run": 0, "gap": 0}
+    for f in catalog:
+        scen, fc = [], {"passing": 0, "failing": 0, "not_run": 0, "gap": 0}
+        for s in f.get("scenarios", []):
+            pats = s.get("tests", [])
+            tests = sorted({tid for tid in latest for p in pats if _matches(tid, p)})
+            statuses = [latest[t] for t in tests if latest[t]]
+            if not pats:
+                state = "gap"
+            elif not statuses:
+                state = "not_run"
+            elif any(x in ("failed", "error") for x in statuses):
+                state = "failing"
+            else:
+                state = "passing"
+            fc[state] += 1
+            scen.append({"title": s["title"], "state": state,
+                         "tests": [{"test_id": t, "status": latest[t]} for t in tests]})
+        n = len(scen)
+        covered = fc["passing"] + fc["failing"]
+        for k in counts:
+            counts[k] += fc[k]
+        features.append({"id": f["id"], "name": f.get("name", f["id"]), "owner": f.get("owner"),
+                         "scenarios": scen, "counts": fc, "total": n,
+                         "percent": round(100 * covered / n, 1) if n else None,
+                         "passing_percent": round(100 * fc["passing"] / n, 1) if n else None})
+    n = sum(counts.values())
+    return {"configured": True, "file": FEATURES_FILE, "features": features, "counts": counts, "scenarios": n,
+            "total": round(100 * (counts["passing"] + counts["failing"]) / n, 1) if n else None,
+            "passing_total": round(100 * counts["passing"] / n, 1) if n else None}

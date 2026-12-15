@@ -225,32 +225,19 @@ a.kpi:hover::after { transform: scaleX(1); }
    ticks at low contrast; a failure is a full-height bar in the fail color with a soft
    bloom (wider-gamut on P3/HDR screens); a pass-on-retry is mid-height in the flaky
    color. The newest run is drawn at full contrast so "now" is readable at a glance. */
-.hist {
-  display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; vertical-align: middle;
-}
-.hist.empty { align-items: center; color: var(--c-muted); font-size: 12px; }
+.hist { display: inline-flex; align-items: center; gap: 4px; height: 14px; vertical-align: middle; }
+.hist.empty { color: var(--c-muted); font-size: 12px; }
 .hist i {
-  --h: var(--c-ink);
-  width: 4px; height: 9px; border-radius: 2px;
-  background: color-mix(in oklab, var(--h) 24%, transparent);
-  transition: height calc(.25s * var(--motion)) var(--spring), background .2s;
+  width: 6px; height: 6px; border-radius: 50%; flex: none;
+  background: color-mix(in oklab, var(--c-ink) 26%, transparent);
+  transition: transform calc(.15s * var(--motion)) var(--ease);
 }
-.hist i.failed, .hist i.error {
-  --h: var(--e-fail); height: 22px; background: var(--h);
-  box-shadow: 0 0 10px -1px color-mix(in oklab, var(--e-fail) 70%, transparent);
-}
-.hist i.retried { --h: var(--e-flaky); height: 15px; background: var(--h); }
-.hist i.skipped, .hist i.aborted { height: 3px; }
-.hist i.running, .hist i.queued {
-  --h: var(--e-run); height: 15px; background: var(--h);
-  animation: pulse calc(1.2s / max(var(--motion), .01)) infinite;
-}
-.hist i:last-child { margin-inline-start: 3px; }
-.hist i.passed:last-child { background: color-mix(in oklab, var(--c-ink) 78%, transparent); }
-.hist:hover i { height: 12px; }
-.hist:hover i.failed, .hist:hover i.error { height: 22px; }
-.hist:hover i.retried { height: 17px; }
-.hist i:hover { filter: brightness(1.15); }
+.hist i.failed, .hist i.error { width: 8px; height: 8px; background: var(--c-fail); }
+.hist i.retried { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-flaky); }
+.hist i.skipped, .hist i.aborted { background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c-ink) 26%, transparent); }
+.hist i.running, .hist i.queued { background: var(--c-run); animation: pulse calc(1.2s / max(var(--motion), .01)) infinite; }
+.hist i.passed:last-child { background: var(--c-ink); }
+.hist i:hover { transform: scale(1.4); }
 .why { margin-top: 4px; font-size: 11.5px; color: var(--c-muted); white-space: nowrap; }
 
 /* ---------- live strip ---------- */
@@ -385,7 +372,8 @@ label.field .input { text-transform: none; letter-spacing: 0; font-weight: 600; 
 .hbar.link:hover { background: color-mix(in oklab, var(--c-accent) 16%, transparent); }
 .hbar.link:hover .name { text-decoration: underline; text-underline-offset: 3px; }
 .hbar .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hbar .track { height: 14px; border-radius: 4px; display: flex; gap: 2px; background: transparent; position: relative; }
+.hbar .track { height: 8px; border-radius: 4px; display: flex; gap: 2px; background: transparent; position: relative; }
+.hbar .track::before { content: ""; position: absolute; inset-inline: 0; top: 3px; height: 2px; border-radius: 1px; background: var(--c-hair); z-index: -1; }
 .hbar .track span { height: 100%; transform-origin: var(--origin); animation: grow calc(.8s * var(--motion)) var(--ease) both; }
 .hbar .track span:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
 .hbar .track span:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
@@ -394,16 +382,27 @@ label.field .input { text-transform: none; letter-spacing: 0; font-weight: 600; 
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--c-muted); margin-top: 16px; }
 .legend span, .legend a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .legend a:hover { color: var(--c-ink); }
-.legend i { width: 12px; height: 12px; border-radius: 3px; background: color-mix(in oklab, var(--c-ink) 8%, transparent); }
+.legend i { width: 14px; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--c-ink) 8%, transparent); }
 .legend i.lg.passed { background: color-mix(in oklab, var(--c-pass) 45%, var(--c-surface)); }
-.legend i.lg.failed { background: var(--e-fail); box-shadow: 0 0 6px var(--e-fail); }
-.legend i.lg.retried { background: var(--e-flaky); box-shadow: 0 0 6px color-mix(in oklab, var(--e-flaky) 60%, transparent); }
-.legend i.lg.skipped { background: var(--c-skip); }
-.stack { display: flex; height: 34px; gap: 2px; margin: 6px 0 4px; }
+.legend i.lg.failed { background: var(--c-fail); }
+.legend i.lg.retried { background: var(--c-flaky); }
+.legend i.lg { width: 8px; height: 8px; border-radius: 50%; }
+.legend i.lg.skipped { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-skip); }
+.stack { display: flex; height: 8px; gap: 2px; margin: 6px 0 4px; border-radius: 4px; overflow: hidden; }
 .stack a { height: 100%; transform-origin: var(--origin); animation: grow calc(.9s * var(--motion)) var(--ease) both; transition: filter .2s, transform .2s; }
-.stack a:hover { filter: brightness(1.12) saturate(1.1); }
-.stack a:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
-.stack a:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.stack a:hover { filter: brightness(1.1); }
+.gauges { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 18px; }
+.gauges a { display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: var(--c-muted); font: 700 10.5px var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+.gauges a b { font: 800 26px/1 var(--font-display); letter-spacing: -.02em; color: var(--c-ink); }
+.gauges a::after { content: ""; width: 24px; height: 3px; border-radius: 2px; background: var(--c); transition: width calc(.2s * var(--motion)) var(--ease); }
+.gauges a:hover { color: var(--c-ink); }
+.gauges a:hover::after { width: 100%; }
+.link-all { display: inline-flex; align-items: center; gap: 6px; font: 700 11.5px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--c-muted); text-decoration: none; padding: 6px 0; }
+.link-all svg { width: 15px; height: 15px; color: var(--c-accent); stroke-width: 2.6; transition: translate calc(.2s * var(--motion)) var(--ease); }
+.link-all:hover { color: var(--c-ink); }
+.link-all:hover svg { translate: calc(3px * var(--motion) * var(--dir)) 0; }
+.stack a:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.stack a:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
 .stat-row { gap: 28px; text-decoration: none; color: inherit; border-radius: 14px; padding: 6px 8px; margin: 0 -8px; transition: background .15s; }
 a.stat-row:hover { background: color-mix(in oklab, var(--c-accent) 14%, transparent); }
 
@@ -412,21 +411,16 @@ a.stat-row:hover { background: color-mix(in oklab, var(--c-accent) 14%, transpar
 .heat .heat-col { text-decoration: none; text-align: center; font: 600 10.5px var(--font-mono); direction: ltr; }
 .heat .heat-col:hover { color: var(--c-ink); }
 .heat .cell {
-  --h: transparent; height: 20px; border-radius: 6px; cursor: pointer; position: relative;
-  background: color-mix(in oklab, var(--c-ink) 5%, transparent);
-  transition: transform calc(.15s * var(--motion)) var(--spring); animation: pop calc(.4s * var(--motion)) var(--ease) both;
+  height: 22px; cursor: pointer; position: relative; display: grid; place-items: center;
+  border-bottom: 1px solid color-mix(in oklab, var(--c-hair) 70%, transparent);
+  transition: background .15s;
 }
-.heat .cell:hover { transform: scale(1.3); z-index: 2; }
-.heat .cell.passed { background: linear-gradient(180deg, color-mix(in oklab, var(--c-pass) 34%, var(--c-surface)), color-mix(in oklab, var(--c-pass) 46%, var(--c-surface))); }
-.heat .cell.skipped { background: color-mix(in oklab, var(--c-skip) 40%, var(--c-surface)); }
-.heat .cell.failed, .heat .cell.error, .heat .cell.retried {
-  --h: var(--e-fail);
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.55) 0 18%, rgba(255,255,255,0) 50%),
-    radial-gradient(120% 140% at 50% 100%, color-mix(in oklab, var(--h) 70%, black), var(--h) 60%);
-  box-shadow: 0 0 6px 0 var(--h), 0 0 16px 1px color-mix(in oklab, var(--h) 45%, transparent);
-}
-.heat .cell.retried { --h: var(--e-flaky); box-shadow: 0 0 8px color-mix(in oklab, var(--h) 60%, transparent); }
+.heat .cell::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in oklab, var(--c-ink) 12%, transparent); }
+.heat .cell:hover { background: color-mix(in oklab, var(--c-ink) 7%, transparent); }
+.heat .cell.passed::after { background: var(--c-pass); }
+.heat .cell.skipped::after { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-skip); }
+.heat .cell.failed::after, .heat .cell.error::after { width: 9px; height: 9px; background: var(--c-fail); }
+.heat .cell.retried::after { background: transparent; box-shadow: inset 0 0 0 2px var(--c-flaky); width: 8px; height: 8px; }
 .heat .rowname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 11.5px var(--font-mono); padding-inline-end: 10px; text-decoration: none; }
 .heat .rowname:hover { text-decoration: underline; }
 
@@ -506,7 +500,6 @@ pre.log { background: var(--c-ink); color: var(--c-bg); padding: 18px; border-ra
 @keyframes grow { from { transform: scaleX(0); } }
 @keyframes pop { from { transform: scale(0); } }
 @keyframes pulse { 50% { opacity: .35; } }
-@keyframes emit { 50% { filter: brightness(1.35); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes shimmer { to { background-position: -200% 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -541,3 +534,38 @@ pre.log { background: var(--c-ink); color: var(--c-bg); padding: 18px; border-ra
   .live-run { grid-template-columns: 1fr auto; } .live-run .bar, .live-run .current { grid-column: 1 / -1; }
 }
 .ticket .tid { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; word-break: normal; }
+
+/* feature coverage: same gauge language as the dashboard classes */
+.fs-passing { --c: var(--c-pass); } .fs-failing { --c: var(--c-fail); }
+.fs-not_run { --c: color-mix(in oklab, var(--c-ink) 30%, transparent); } .fs-gap { --c: var(--c-hair); }
+.fc-head { display: flex; align-items: flex-end; gap: 48px; flex-wrap: wrap; margin: 4px 0 22px; }
+.fc-big { display: flex; flex-direction: column; gap: 4px; }
+.fc-big b { font: 800 56px/1 var(--font-display); letter-spacing: -.03em; }
+.fc-big span { font: 700 11px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--c-muted); }
+.fc-big small { font-size: 12.5px; color: var(--c-muted); }
+.fc-gauges { margin: 0 0 4px; }
+.fc-gauges > span { display: flex; flex-direction: column; gap: 3px; color: var(--c-muted); font: 700 10.5px var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+.fc-gauges > span b { font: 800 26px/1 var(--font-display); color: var(--c-ink); }
+.fc-gauges > span::after { content: ""; width: 24px; height: 3px; border-radius: 2px; background: var(--c); }
+.fc-gauges .fs-gap::after { background: transparent; box-shadow: inset 0 0 0 1px var(--c-muted); }
+.fc-list { border-top: 1px solid var(--c-hair); }
+.fc-row { border-bottom: 1px solid var(--c-hair); }
+.fc-row summary { list-style: none; display: grid; grid-template-columns: minmax(180px, 280px) 1fr 52px 110px; gap: 18px; align-items: center; padding: 13px 8px; margin: 0 -8px; cursor: pointer; border-radius: 10px; transition: background .15s; }
+.fc-row summary::-webkit-details-marker { display: none; }
+.fc-row summary:hover { background: color-mix(in oklab, var(--c-ink) 5%, transparent); }
+.fc-name { display: flex; flex-direction: column; min-width: 0; }
+.fc-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-name small { color: var(--c-muted); font-size: 11.5px; }
+.fc-bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+.fc-bar i { display: block; background: var(--c); }
+.fc-bar i.fs-gap { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-ink) 22%, transparent); border-radius: 2px; }
+.fc-pct { font: 800 18px var(--font-display); text-align: end; }
+.fc-n { text-align: end; }
+.fc-scen { list-style: none; margin: 0 0 14px; padding: 0 0 0 4px; }
+.fc-scen li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 13.5px; }
+.fc-scen li > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fc-scen a { color: var(--c-muted); text-decoration: none; } .fc-scen a:hover { color: var(--c-ink); text-decoration: underline; }
+.fc-scen .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); transform: translateY(-1px); }
+.fc-scen .dot.fs-gap { background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c-ink) 35%, transparent); }
+.fc-st { font-weight: 700; color: var(--c); } .fc-st.fs-gap, .fc-st.fs-not_run { color: var(--c-muted); }
+.section-title { font: 800 26px var(--font-display); letter-spacing: -.02em; margin: 34px 0 10px; }

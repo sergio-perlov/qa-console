@@ -404,7 +404,7 @@
         <div class="card"><div class="card-head"><div><h3><a href="#/quality">${t("ov.trend")}</a></h3><div class="sub">${t("ov.trend_sub")}</div></div></div><div id="trend"></div></div>
         <div class="card"><div class="card-head"><div><h3>${t("ov.classes")}</h3><div class="sub">${t("ov.classes_sub", { b: esc(S.settings.base_branch || "main") })}</div></div></div>
           <div class="stack">${classes.filter(x => x.n).map((x, i) => `<a href="#/tests${qs({ class: x.c })}" data-c="${x.c}" style="width:${(x.n / totalC) * 100}%;background:${CLS_COLOR[x.c]};animation-delay:${i * 80}ms"></a>`).join("")}</div>
-          <div class="legend">${classes.map(x => `<a href="#/tests${qs({ class: x.c })}">${pill(x.c)} <b>${x.n}</b></a>`).join("")}</div>
+          <div class="gauges">${classes.map(x => `<a href="#/tests${qs({ class: x.c })}" style="--c:${CLS_COLOR[x.c]}"><b>${x.n}</b><span>${label(x.c)}</span></a>`).join("")}</div>
           <h3 style="margin-top:26px"><a href="#/runs${qs({ focus: "savings" })}">${t("ov.savings")}</a></h3>
           <p class="muted small" style="margin:0 0 10px">${t("ov.savings_sub")}</p>
           <a class="row stat-row" href="#/runs${qs({ focus: "savings" })}">
@@ -415,9 +415,9 @@
       </section>
 
       <section class="grid g-7-5" style="margin-top:22px">
-        <div class="card"><div class="card-head"><div><h3>${t("ov.branches")}</h3><div class="sub">${t("ov.branches_sub")}</div></div><a class="btn sm ghost" href="#/runs${qs({ focus: "branches" })}">${t("common.all")} ${arrow()}</a></div>
+        <div class="card"><div class="card-head"><div><h3>${t("ov.branches")}</h3><div class="sub">${t("ov.branches_sub")}</div></div><a class="link-all" href="#/runs${qs({ focus: "branches" })}">${t("common.all")} ${arrow()}</a></div>
           ${o.branches.length ? o.branches.map(branchRow).join("") : empty(t("ov.noruns"), t("ov.noruns_p"))}</div>
-        <div class="card"><div class="card-head"><div><h3>${t("ov.topflaky")}</h3><div class="sub">${t("ov.topflaky_sub")}</div></div><a class="btn sm ghost" href="#/tests${qs({ class: "flaky" })}">${t("common.all")} ${arrow()}</a></div>
+        <div class="card"><div class="card-head"><div><h3>${t("ov.topflaky")}</h3><div class="sub">${t("ov.topflaky_sub")}</div></div><a class="link-all" href="#/tests${qs({ class: "flaky" })}">${t("common.all")} ${arrow()}</a></div>
           ${o.flaky.length ? `<ul class="list-clean">${o.flaky.map(x => `<li class="clickable" data-test="${esc(x.test_id)}"><span><div class="tname">${short(x.test_id)}</div><div class="small muted">${esc(x.suite)} · ${esc(x.area)}</div></span>
             <span class="end">${hist(x.history)}<div class="small mono">${t("ov.flips", { f: Math.round(x.flip_rate * 100), p: nf(x.pass_rate) })}</div></span></li>`).join("")}</ul>` : empty(t("ov.noflaky"), t("ov.noflaky_p"))}
           ${o.broken.length ? `<h3 style="margin-top:22px">${t("ov.brokenlist")}</h3><ul class="list-clean">${o.broken.map(x => `<li class="clickable" data-test="${esc(x.test_id)}"><span class="tname">${short(x.test_id)}</span>${pill("broken")}</li>`).join("")}</ul>` : ""}
@@ -871,9 +871,27 @@
 
   // ---------------------------------------------------------------- coverage
   pages.coverage = async () => {
-    const c = await api("/coverage");
+    const [c, f] = await Promise.all([api("/coverage"), api("/features")]);
+    const FS = ["passing", "failing", "not_run", "gap"];
+    const seg = cnt => FS.filter(k => cnt[k]).map(k => `<i class="fs-${k}" style="flex:${cnt[k]}"></i>`).join("");
+    const features = !f.configured ? empty(t("fc.none"), t("fc.none_p", { file: f.file })) : `
+      <div class="fc-head">
+        <div class="fc-big"><b>${pct(f.total, 1)}</b><span>${t("fc.covered")}</span><small>${t("fc.of", { c: f.counts.passing + f.counts.failing, n: f.scenarios })}</small></div>
+        <div class="gauges fc-gauges">${FS.map(k => `<span class="fs-${k}"><b>${f.counts[k]}</b><span>${t("fc." + k)}</span></span>`).join("")}</div>
+      </div>
+      <div class="fc-list">${f.features.map(x => `
+        <details class="fc-row">
+          <summary><span class="fc-name"><b>${esc(x.name)}</b>${x.owner ? `<small>${esc(x.owner)}</small>` : ""}</span>
+            <span class="fc-bar">${seg(x.counts)}</span>
+            <span class="fc-pct">${pct(x.percent)}</span><span class="fc-n small muted">${t("fc.scen", { c: x.counts.passing + x.counts.failing, n: x.total })}</span></summary>
+          <ul class="fc-scen">${x.scenarios.map(s => `<li><i class="dot fs-${s.state}"></i><span>${esc(s.title)}
+            <span class="small muted">${s.tests.length ? s.tests.map(tt => `<a href="javascript:void 0" data-test="${esc(tt.test_id)}" class="mono">${short(tt.test_id)}</a>`).join(" · ") : t("fc.no_tests")}</span></span>
+            <span class="small fc-st fs-${s.state}">${t("fc." + s.state)}</span></li>`).join("")}</ul>
+        </details>`).join("")}</div>`;
     page.innerHTML = `
       ${hero(t("cv.title"), t("cv.sub"))}
+      <section class="card" style="margin-bottom:22px"><div class="card-head"><div><h3>${t("fc.title")}</h3><div class="sub">${t("fc.sub", { file: f.file })}</div></div></div>${features}</section>
+      <h2 class="section-title">${t("fc.code")}</h2><p class="small muted" style="margin:-6px 0 14px">${t("fc.code_sub")}</p>
       <section class="grid g-7-5">
         <div class="card"><div class="card-head"><div><h3>${t("cv.trend")}</h3><div class="sub">${t("cv.trend_sub", { n: c.trend.length })}</div></div></div><div id="cov-trend"></div></div>
         <div class="card"><div class="row" style="gap:28px"><div class="ring" style="--p:${c.total || 0}"><div>${pct(c.total, 1)}</div></div>

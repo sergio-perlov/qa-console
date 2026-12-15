@@ -117,6 +117,11 @@ def coverage():
     return jsonify(analytics.coverage_summary())
 
 
+@bp.get("/features")
+def features():
+    return jsonify(analytics.feature_coverage(runner.config()["repo_path"]))
+
+
 @bp.get("/branches")
 def branches():
     cfg = runner.config()

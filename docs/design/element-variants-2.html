@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>QA Console — элементы, раунд 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Mulish:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1EFF6;--surface:#F7F6FB;--ink:#16132A;--muted:#6A6680;--hair:#E1DEEA;--accent:#E2B547;
+--pass:#0AAC23;--fail:#DC3C3D;--flaky:#F18A59;--new:#9A958C;--display:"Montserrat",sans-serif;--body:"Mulish",sans-serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 var(--body);padding:44px 52px 80px}
+h1{font:800 46px/1 var(--display);letter-spacing:-.03em;margin:0 0 8px}.lead{color:var(--muted);margin:0 0 34px;max-width:900px}
+.set{background:var(--surface);border:1.5px solid var(--ink);border-radius:26px;padding:26px 30px 30px;margin-bottom:26px}
+.set>header{display:flex;gap:14px;align-items:baseline;margin-bottom:22px}.set>header b{font:800 11px var(--display);background:var(--ink);color:#fff;padding:5px 9px;border-radius:99px}
+.set>header h2{font:800 24px var(--display);margin:0}.set>header p{margin:0;color:var(--muted)}
+.g{display:grid;grid-template-columns:1fr 1.15fr 1.4fr;gap:30px 36px}
+h4{font:700 10.5px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.mono{font-family:var(--mono)}
+/* structures */
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);gap:12px}
+.hrow .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.hist{display:flex;align-items:center;gap:3px}.hist i{display:block}.pct{font:600 12px var(--mono);min-width:38px;text-align:end}
+.sb{display:grid;grid-template-columns:110px 1fr 28px;gap:12px;align-items:center;padding:6px 0}.sb .n{font-weight:700;font-size:13px}
+.sb .bar{display:flex;height:12px}.sb .bar i{display:block}.sb .c{font:600 12px var(--mono);text-align:end}
+.legend{display:flex;gap:14px;margin-top:12px;font-weight:700;font-size:12.5px;color:var(--muted)}.legend span{display:flex;gap:6px;align-items:center}.legend i{width:10px;height:10px;display:block}
+.hm{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.hm .h{font:700 11px var(--mono);color:var(--muted);text-align:center;padding-bottom:4px}
+.hm .c{height:20px;position:relative}.hm .c.hov{z-index:2}
+.tip{position:absolute;inset-inline-start:50%;bottom:calc(100% + 8px);transform:translateX(-30%);background:var(--ink);color:#fff;border-radius:10px;padding:8px 11px;font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.tip b{display:block;font-size:12.5px}
+.all{font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase;display:inline-flex;gap:8px;align-items:center;color:var(--ink);text-decoration:none;cursor:pointer}
+.all svg{width:14px;height:14px;transition:transform .2s}.all:hover svg{transform:translateX(3px)}
+.cls .bar{display:flex;height:14px;margin-bottom:14px}.cls .bar i{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px}
+.chip em{font:600 12px var(--mono);font-style:normal}
+.span2{grid-column:span 2}
+
+/* ===== A · HAIRLINE — thin, quiet, one weight of line ===== */
+.vA .hist{gap:2px}.vA .hist i{width:3px;height:14px;border-radius:2px;background:#CFCBDA}.vA .hist i.F{background:var(--fail)}.vA .hist i.R{background:var(--flaky);height:10px}
+.vA .sb .bar{height:6px;border-radius:99px;background:var(--hair);gap:2px}.vA .sb .bar i:first-child{border-radius:99px 0 0 99px}.vA .sb .bar i:last-child{border-radius:0 99px 99px 0}
+.vA .legend i,.vA .chip::before{border-radius:50%}
+.vA .hm .c{height:14px;border-radius:4px;background:#EAE7F1}.vA .hm .c.F{background:var(--fail);opacity:.85}.vA .hm .c.P{background:color-mix(in oklab,var(--pass) 55%,#fff)}
+.vA .hm .c.hov{outline:2px solid var(--ink);outline-offset:1px}
+.vA .all{padding:6px 0;border-bottom:1.5px solid var(--ink)}
+.vA .cls .bar{height:6px;border-radius:99px;overflow:hidden;gap:2px}
+.vA .chip::before{content:"";width:8px;height:8px;background:var(--c)}
+
+/* ===== B · CAPSULE — soft pills with tinted wells ===== */
+.vB .hist{background:#E9E6F2;border-radius:99px;padding:4px 6px;gap:3px}.vB .hist i{width:8px;height:8px;border-radius:50%;background:color-mix(in oklab,var(--pass) 70%,#fff)}.vB .hist i.F{background:var(--fail)}.vB .hist i.R{background:var(--flaky)}
+.vB .sb .bar{height:14px;border-radius:99px;overflow:hidden;background:#E9E6F2;padding:2px;gap:2px}.vB .sb .bar i{border-radius:99px}
+.vB .legend i{border-radius:4px}
+.vB .hm{gap:5px}.vB .hm .c{height:18px;border-radius:99px;background:#E9E6F2}.vB .hm .c.F{background:color-mix(in oklab,var(--fail) 82%,#fff)}.vB .hm .c.P{background:color-mix(in oklab,var(--pass) 40%,#fff)}
+.vB .hm .c.hov{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.vB .all{background:#fff;padding:9px 14px;border-radius:99px;box-shadow:0 1px 0 var(--hair),0 6px 16px -10px rgba(22,19,42,.4)}.vB .all svg{background:var(--accent);border-radius:50%;padding:3px;width:20px;height:20px}
+.vB .cls .bar{height:16px;border-radius:99px;overflow:hidden;background:#E9E6F2;padding:3px;gap:3px}.vB .cls .bar i{border-radius:99px}
+.vB .chip{background:#fff;padding:6px 12px;border-radius:99px;box-shadow:0 1px 0 var(--hair)}.vB .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+
+/* ===== C · BLOCK — square, flat, dense like a terminal ===== */
+.vC .hist{gap:2px}.vC .hist i{width:10px;height:10px;background:color-mix(in oklab,var(--pass) 30%,#fff)}.vC .hist i.F{background:var(--fail)}.vC .hist i.R{background:var(--flaky)}
+.vC .sb .bar{height:16px;gap:2px}.vC .sb .bar i{position:relative}
+.vC .hm{gap:2px}.vC .hm .c{height:22px;background:#E6E3EE}.vC .hm .c.F{background:var(--fail)}.vC .hm .c.P{background:color-mix(in oklab,var(--pass) 30%,#fff)}
+.vC .hm .c.hov{box-shadow:inset 0 0 0 2px var(--ink)}
+.vC .all{border:1.5px solid var(--ink);padding:8px 12px;border-radius:0}.vC .all:hover{background:var(--ink);color:#fff}
+.vC .cls .bar{height:22px;gap:2px}
+.vC .chip{border-inline-start:4px solid var(--c);padding:3px 10px;background:#fff}
+
+/* ===== D · GAUGE — status as a stat, color only as a sliver ===== */
+.vD .hist{gap:4px}.vD .hist i{width:6px;height:6px;border-radius:50%;background:transparent;border:1.5px solid #B8B3C8}.vD .hist i.P{background:#B8B3C8;border-color:#B8B3C8}.vD .hist i.F{background:var(--fail);border-color:var(--fail);width:8px;height:8px}.vD .hist i.R{border-color:var(--flaky)}
+.vD .sb .bar{height:2px;background:var(--hair);gap:0;position:relative;overflow:visible}.vD .sb .bar i{height:8px;margin-top:-3px}.vD .sb .bar i:first-child{border-radius:4px 0 0 4px}.vD .sb .bar i:last-child{border-radius:0 4px 4px 0}
+.vD .legend i{border-radius:2px;height:4px;width:14px}
+.vD .hm .c{height:20px;background:transparent;border-bottom:1px solid var(--hair);display:flex;align-items:center;justify-content:center}
+.vD .hm .c::after{content:"";width:8px;height:8px;border-radius:50%;background:#D8D4E3}.vD .hm .c.F::after{background:var(--fail);width:10px;height:10px}.vD .hm .c.P::after{background:var(--pass)}
+.vD .hm .c.hov{background:#EAE7F3;border-radius:6px}
+.vD .all{color:var(--muted)}.vD .all:hover,.vD .all.on{color:var(--ink)}.vD .all svg{color:var(--accent)}
+.vD .cls .bar{height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.vD .cls .chips{gap:24px}.vD .chip{flex-direction:column;align-items:flex-start;gap:2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vD .chip em{font:800 22px var(--display);color:var(--ink);order:-1}.vD .chip::after{content:"";width:22px;height:3px;border-radius:2px;background:var(--c)}
+
+/* ===== E · INK — accent outline, status fills with a 1px ink edge ===== */
+.vE .hist{gap:3px}.vE .hist i{width:5px;height:16px;border-radius:3px;border:1.5px solid var(--ink);background:#fff}.vE .hist i.F{background:var(--fail)}.vE .hist i.R{background:var(--flaky)}
+.vE .sb .bar{height:14px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}.vE .sb .bar i+i{border-inline-start:1.5px solid var(--ink)}
+.vE .legend i{border:1.5px solid var(--ink);border-radius:3px}
+.vE .hm{gap:3px}.vE .hm .c{height:20px;border-radius:5px;border:1.5px solid var(--hair);background:#fff}.vE .hm .c.F{background:var(--fail);border-color:var(--ink)}.vE .hm .c.P{background:color-mix(in oklab,var(--pass) 35%,#fff);border-color:var(--ink)}
+.vE .hm .c.hov{box-shadow:3px 3px 0 var(--ink)}
+.vE .all{background:var(--accent);border:1.5px solid var(--ink);padding:8px 14px;border-radius:10px;box-shadow:3px 3px 0 var(--ink)}
+.vE .cls .bar{height:20px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}.vE .cls .bar i+i{border-inline-start:1.5px solid var(--ink)}
+.vE .chip{border:1.5px solid var(--ink);border-radius:8px;padding:5px 10px;background:#fff}.vE .chip::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);border:1.5px solid var(--ink)}
+</style></head><body>
+<h1>Элементы — раунд 2</h1>
+<p class="lead">Те же пять элементов, что на ваших скриншотах: история теста, бары «по сьютам / по областям», теплокарта прогонов (с наведением), кнопка «ALL →», распределение классов.
+Без глянца и свечения; пустые и «новые» состояния тише данных.</p>
+<template id="kit"><div class="g">
+ <div><h4>История теста <span class="all">All <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h4><div class="hists"></div></div>
+ <div><h4>По областям</h4><div class="sbs"></div>
+  <div class="legend"><span><i style="background:var(--pass)"></i>stable</span><span><i style="background:var(--flaky)"></i>flaky</span><span><i style="background:var(--fail)"></i>broken</span><span><i style="background:var(--new)"></i>new</span></div></div>
+ <div><h4>Прогоны × тесты</h4><div class="hm"></div></div>
+ <div class="cls span2"><h4>Классы тестов</h4><div class="bar"><i style="flex:10;background:var(--pass)"></i><i style="flex:1.5;background:var(--flaky)"></i><i style="flex:8;background:var(--fail)"></i><i style="flex:48;background:var(--new)"></i></div>
+  <div class="chips"><span class="chip" style="--c:var(--pass)">stable <em>10</em></span><span class="chip" style="--c:var(--flaky)">flaky <em>0</em></span><span class="chip" style="--c:var(--fail)">broken <em>8</em></span><span class="chip" style="--c:var(--new)">new <em>48</em></span></div></div>
+</div></template>
+<section class="set vA"><header><b>A</b><h2>Hairline</h2><p>Тонкие линии, одна толщина, цвет только там, где проблема.</p></header></section>
+<section class="set vB"><header><b>B</b><h2>Capsule</h2><p>Мягкие капсулы в тонированных «колодцах», точки вместо палок.</p></header></section>
+<section class="set vC"><header><b>C</b><h2>Block</h2><p>Квадратные плоские блоки, плотно, как в терминале/GitHub.</p></header></section>
+<section class="set vD"><header><b>D</b><h2>Gauge</h2><p>Цифры крупно, цвет — тонкой полоской; теплокарта из точек.</p></header></section>
+<section class="set vE"><header><b>E</b><h2>Ink</h2><p>Чернильный контур и плоские заливки — в духе текущих рамок консоли.</p></header></section>
+<script>
+const kit=document.getElementById("kit");
+const H=[["test_rate_does_not_depend_on_month","PPRFF"],["test_8h01m","FFFF"],["test_timesheet_2026-01-16","PPPPPPF"],["test_insert_response","RPPPPP"],["test_cancel_blocked","PPPPPPPP"]];
+const S=[["frappe_hrms",[[3,"pass"],[2.4,"fail"],[12,"new"]]],["rules-and-oracle",[[9,"new"]]],["overtime",[[3,"pass"],[7,"fail"]]],["examples",[[1,"new"]]]];
+document.querySelectorAll(".set").forEach(s=>{
+ s.appendChild(kit.content.cloneNode(true));
+ s.querySelector(".hists").innerHTML=H.map(([n,h])=>{const p=Math.round(100*[...h].filter(c=>c!="F").length/h.length);
+  return `<div class="hrow"><span class="n">${n}</span><span style="display:flex;gap:12px;align-items:center"><span class="hist">${[...h].map(c=>`<i class="${c}"></i>`).join("")}</span><span class="pct" style="color:${p<50?'var(--fail)':'inherit'}">${p}%</span></span></div>`}).join("");
+ s.querySelector(".sbs").innerHTML=S.map(([n,p])=>{const t=p.reduce((a,b)=>a+b[0],0);return `<div class="sb"><span class="n">${n}</span><span class="bar" style="width:${Math.max(8,t/17.4*100)}%">${p.map(([f,c])=>`<i style="flex:${f};background:var(--${c})"></i>`).join("")}</span><span class="c">${Math.round(t)}</span></div>`}).join("");
+ const runs=[4,5,6,7,8],cols=[0,7,7,8,13];
+ let hm=runs.map(r=>`<div class="h">#${r}</div>`).join("");
+ for(let row=0;row<10;row++)runs.forEach((r,i)=>{const st=row<cols[i]?(row==3&&i==2?"P":"F"):"";const hov=row==3&&i==2;
+  hm+=`<div class="c ${st} ${hov?'hov':''}">${hov?'<div class="tip"><b>test_component_based_rate…</b>#6 · frappe-hrms · passed</div>':''}</div>`});
+ s.querySelector(".hm").innerHTML=hm;
+});
+</script></body></html>

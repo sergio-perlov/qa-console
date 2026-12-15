@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
@@ -107,7 +108,7 @@ def _selection(suites, test_ids, markers) -> list[str]:
     return args
 
 
-def pytest_command(py: str, extra_args: str, selection: list[str]) -> list[str]:
+def pytest_command(py: str, extra_args: str, selection: list[str], prefix: list[str] | None = None) -> list[str]:
     """pytest argv that loads the reporter exactly once.
 
     Where qa-console is installed, its pytest11 entry point ("qa_console") already loads the plugin, and a
@@ -115,7 +116,35 @@ def pytest_command(py: str, extra_args: str, selection: list[str]) -> list[str]:
     point and loading the module explicitly works both where it is installed and where only PYTHONPATH has it.
     """
     plugin = ["-p", "no:qa_console", "-p", "qa_console.pytest_plugin"]
-    return [py, "-m", "pytest", *plugin, *extra_args.split(), *selection]
+    return [py, *(prefix or []), "-m", "pytest", *plugin, *extra_args.split(), *selection]
+
+
+def _has_coverage(py: str) -> bool:
+    return subprocess.run([py, "-c", "import coverage"], capture_output=True).returncode == 0
+
+
+def _coverage_prefix(workdir: Path, data_file: Path) -> list[str]:
+    """`coverage run` over the product code only: src/ when the repo has one, else the repo."""
+    source = "src" if (Path(workdir) / "src").is_dir() else "."
+    return ["-m", "coverage", "run", f"--data-file={data_file}", f"--source={source}"]
+
+
+def _upload_coverage(run_id: int, run: dict, py: str, workdir: Path, data_file: Path) -> None:
+    from .pytest_plugin import _coverage_payload
+    if not data_file.exists():
+        return
+    out = data_file.with_suffix(".json")
+    res = subprocess.run([py, "-m", "coverage", "json", f"--data-file={data_file}", "-o", str(out), "-q"],
+                         cwd=workdir, capture_output=True, text=True)
+    if res.returncode != 0 or not out.exists():
+        _log(run_id, f"[coverage] report failed: {res.stderr.strip()}\n")
+        return
+    payload = _coverage_payload(out)
+    analytics.add_coverage(run_id, run["branch"], {"total": payload["total"], **payload["areas"]})
+    events.publish("coverage", analytics.coverage_summary())
+    _log(run_id, f"[coverage] {payload['total']}% over {len(payload['areas'])} modules\n")
+    data_file.unlink(missing_ok=True)
+    out.unlink(missing_ok=True)
 
 
 def _run_pytest(run_id, cfg, suites, test_ids, markers):
@@ -123,11 +152,16 @@ def _run_pytest(run_id, cfg, suites, test_ids, markers):
     workdir = _workdir(cfg, run["branch"])
     py = cfg["python"] or next((str(p) for p in [Path(cfg["repo_path"]) / ".venv/bin/python"] if p.exists()),
                                sys.executable)
-    cmd = pytest_command(py, cfg["extra_args"], _selection(suites, test_ids, markers))
+    data_file = Path(tempfile.gettempdir()) / f"qa-console-cov-{run_id}.data"
+    measure = _has_coverage(py)
+    prefix = _coverage_prefix(workdir, data_file) if measure else None
+    cmd = pytest_command(py, cfg["extra_args"], _selection(suites, test_ids, markers), prefix)
     env = {**os.environ,
            "QA_CONSOLE_URL": cfg["console_url"], "QA_RUN_ID": str(run_id), "QA_BRANCH": run["branch"],
            "PYTHONUNBUFFERED": "1",  # line by line, so the live console keeps up
-           "PYTHONPATH": os.pathsep.join(filter(None, [str(ROOT), os.environ.get("PYTHONPATH")]))}
+           # the branch's own src/ first: an editable install would otherwise import the main checkout's code
+           "PYTHONPATH": os.pathsep.join(filter(None, [str(Path(workdir) / "src") if (Path(workdir) / "src").is_dir()
+                                                       else None, str(ROOT), os.environ.get("PYTHONPATH")]))}
     db.execute("UPDATE runs SET status='running' WHERE id=?", (run_id,))
     events.publish("run", analytics.get_run(run_id))
     _log(run_id, f"$ {' '.join(cmd)}\n(cwd {workdir})\n")
@@ -138,6 +172,11 @@ def _run_pytest(run_id, cfg, suites, test_ids, markers):
     code = proc.wait()
     _procs.pop(run_id, None)
     _log(run_id, f"\n[exit {code}]\n")
+    if measure:
+        try:
+            _upload_coverage(run_id, run, py, workdir, data_file)
+        except Exception as e:  # coverage is a bonus; never fail the run over it
+            _log(run_id, f"[coverage] skipped: {e}\n")
     current = db.row("SELECT status FROM runs WHERE id=?", (run_id,))
     if current["status"] in ("queued", "running"):  # plugin did not finish it (crash, collection error)
         counts = analytics.run_counts(run_id)

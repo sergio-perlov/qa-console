@@ -205,12 +205,20 @@ def parse_example(text: str) -> dict | None:
 
 
 def _coverage_payload(path: Path) -> dict:
-    """Total + per top-level package percentage from a `coverage json` report."""
+    """Total + per-module percentage from a `coverage json` report.
+
+    Grouped by feature module: src/<pkg>/money.py -> "money", src/<pkg>/rules/... -> "rules".
+    Without src/, the first path part is the group."""
     data = json.loads(path.read_text())
     areas: dict[str, list[int]] = {}
     for fname, f in data.get("files", {}).items():
         parts = Path(fname).parts
-        key = parts[1] if parts[0] == "src" and len(parts) > 2 else parts[0]
+        if parts[0] == "src" and len(parts) > 2:
+            pkg, parts = parts[1], parts[2:]
+        else:
+            pkg = parts[0]
+        key = Path(parts[0]).stem
+        key = pkg if key == "__init__" else key
         s = f["summary"]
         a = areas.setdefault(key, [0, 0])
         a[0] += s["covered_lines"]

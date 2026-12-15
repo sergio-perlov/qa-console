@@ -211,3 +211,33 @@ def test_history_shows_the_retry_that_makes_a_test_flaky(client):
     h = analytics.test_health()["t::ok"]
     assert h["class"] == "flaky"
     assert h["flaky_reason"] == {"kind": "retry", "run": rid}
+
+
+def test_coverage_is_grouped_by_feature_module(tmp_path):
+    import json
+
+    from qa_console.pytest_plugin import _coverage_payload
+    def f(c, n):
+        return {"summary": {"covered_lines": c, "num_statements": n}}
+    rep = tmp_path / "c.json"
+    rep.write_text(json.dumps({"totals": {"percent_covered": 75.0}, "files": {
+        "src/pkg/__init__.py": f(1, 1), "src/pkg/money.py": f(3, 4),
+        "src/pkg/rules/a.py": f(1, 2), "src/pkg/rules/b.py": f(1, 2)}}))
+    p = _coverage_payload(rep)
+    assert p["areas"] == {"pkg": 100.0, "money": 75.0, "rules": 50.0}
+
+
+def test_feature_coverage_states(tmp_path):
+    from qa_console import analytics, db
+    db.init(str(tmp_path / "f.db"))
+    for tid, st in [("t.py::a", "passed"), ("t.py::b[1]", "passed"), ("t.py::b[2]", "failed"), ("t.py::c", None)]:
+        db.execute("INSERT INTO tests(test_id, name, last_status) VALUES(?,?,?)", (tid, tid, st))
+    cat = [{"id": "f", "name": "F", "scenarios": [
+        {"title": "ok", "tests": ["t.py::a"]},
+        {"title": "bug", "tests": ["t.py::b"]},          # parametrized cases match; one failed
+        {"title": "never ran", "tests": ["t.py::c"]},
+        {"title": "gap", "tests": []}]}]
+    r = analytics.feature_coverage(None, cat)
+    assert [s["state"] for s in r["features"][0]["scenarios"]] == ["passing", "failing", "not_run", "gap"]
+    assert r["total"] == 50.0 and r["passing_total"] == 25.0
+    assert analytics.feature_coverage(None)["configured"] is False

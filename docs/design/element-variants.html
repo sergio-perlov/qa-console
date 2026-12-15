@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Console — 5 вариантов элементов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Mulish:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Shared tokens: the console's current palette. Variants change only element styling. */
+:root {
+  --bg:#ECEAE5; --surface:#F6F5F2; --raised:#fff; --ink:#141414; --muted:#5F5B54; --hair:#D6D2CA;
+  --accent:#E2B547; --pass:#0AAC23; --fail:#DC3C3D; --flaky:#F18A59; --skip:#9A958C; --run:#257DE0;
+  --display:"Montserrat",system-ui,sans-serif; --body:"Mulish",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 var(--body); padding:48px 56px 80px; }
+h1 { font:800 52px/1 var(--display); letter-spacing:-.03em; margin:0 0 10px; }
+h1::after { content:""; display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--accent); margin-inline-start:6px; }
+.lead { color:var(--muted); max-width:760px; margin:0 0 40px; }
+.set { background:var(--surface); border:1.5px solid var(--ink); border-radius:26px; padding:28px 30px 32px; margin-bottom:28px; }
+.set > header { display:flex; align-items:baseline; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+.set > header h2 { font:800 26px/1 var(--display); margin:0; letter-spacing:-.02em; }
+.set > header .tag { font:700 11px/1 var(--display); letter-spacing:.12em; text-transform:uppercase; background:var(--ink); color:var(--bg); padding:6px 10px; border-radius:99px; }
+.set > header p { margin:0; color:var(--muted); flex-basis:100%; max-width:820px; }
+.grid { display:grid; grid-template-columns: 1.3fr 1fr 1fr; gap:26px 34px; }
+.grid > div { min-width:0; }
+.span2 { grid-column: span 2; }
+h4 { font:700 11px/1 var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 14px; }
+.row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.stack { display:flex; flex-direction:column; gap:14px; }
+svg { width:16px; height:16px; flex:none; }
+.mono { font-family:var(--mono); }
+
+/* ---- neutral structure every variant styles ---- */
+.b { font:700 13px/1 var(--display); letter-spacing:.06em; text-transform:uppercase; display:inline-flex; gap:10px; align-items:center; cursor:pointer; border:0; background:none; color:var(--ink); }
+.b[disabled] { cursor:not-allowed; }
+.field { display:flex; flex-direction:column; gap:7px; }
+.field > span { font:600 12px/1 var(--body); color:var(--muted); }
+.field input { font:500 15px/1 var(--body); color:var(--ink); outline:none; width:100%; }
+.dd { position:relative; }
+.dd-btn { font:600 14px/1 var(--body); display:flex; justify-content:space-between; align-items:center; width:100%; cursor:pointer; color:var(--ink); }
+.menu { list-style:none; margin:8px 0 0; padding:6px; }
+.menu li { display:flex; justify-content:space-between; padding:9px 12px; font-weight:600; font-size:14px; }
+.menu li b { font:600 12px var(--mono); color:var(--muted); }
+.chip { font:700 12px/1 var(--body); display:inline-flex; align-items:center; gap:6px; padding:7px 11px; }
+.chip i { width:7px; height:7px; border-radius:50%; background:currentColor; }
+.kpi .k { font:700 11px/1 var(--display); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.kpi .v { font:800 34px/1 var(--display); letter-spacing:-.02em; margin-top:10px; }
+.kpi .v small { font-size:15px; }
+.kpi .d { font-size:12.5px; color:var(--muted); margin-top:6px; }
+.trow { display:grid; grid-template-columns: 1fr auto auto; gap:14px; align-items:center; padding:12px 14px; }
+.trow .n { font-weight:700; font-size:14px; }
+.trow .id { font:12px var(--mono); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.trow .p { font:600 13px var(--mono); }
+.prog .top { display:flex; justify-content:space-between; font-size:13px; margin-bottom:9px; }
+.prog .top b { font-family:var(--display); }
+.seg { display:flex; gap:3px; height:10px; }
+.seg i { display:block; }
+.ring { --p:97; width:84px; height:84px; border-radius:50%; display:grid; place-items:center; font:800 18px var(--display); }
+
+/* =============================================================
+   A · SOFT PILL — evolution of the current look: calm, rounded,
+   mustard primary with a soft inner highlight, hairline fields.
+   ============================================================= */
+.vA .b { height:44px; padding:0 22px; border-radius:99px; transition:transform .15s, box-shadow .15s; }
+.vA .b.primary { background:var(--accent); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 16px -8px rgba(160,110,0,.7); }
+.vA .b.primary:hover { transform:translateY(-1px); }
+.vA .b.secondary { border:1.5px solid var(--ink); }
+.vA .b.ghost { color:var(--muted); }
+.vA .b.icon { width:44px; padding:0; justify-content:center; background:var(--accent); }
+.vA .b[disabled] { background:#E4E1DA; color:#A9A499; box-shadow:none; }
+.vA .field input { height:46px; padding:0 18px; border:1.5px solid var(--hair); border-radius:99px; background:var(--raised); }
+.vA .field.focus input { border-color:var(--ink); box-shadow:0 0 0 4px rgba(226,181,71,.35); }
+.vA .dd-btn { height:46px; padding:0 18px; border:1.5px solid var(--hair); border-radius:99px; background:var(--raised); }
+.vA .menu { background:var(--raised); border-radius:18px; box-shadow:0 18px 40px -18px rgba(0,0,0,.35); }
+.vA .menu li { border-radius:12px; } .vA .menu li.on { background:rgba(226,181,71,.25); }
+.vA .chip { border-radius:99px; }
+.vA .chip.pass { background:#DDF3E0; color:#08731A; } .vA .chip.fail { background:#F9DEDE; color:#B32223; }
+.vA .chip.flaky { background:#FCE6DA; color:#B5531F; } .vA .chip.skip { background:#E9E7E2; color:#6F6A61; } .vA .chip.run { background:#DCEAFB; color:#1C5FAD; }
+.vA .kpi { background:var(--raised); border-radius:20px; padding:18px 20px; border:1.5px solid var(--hair); }
+.vA .trow { background:var(--raised); border-radius:16px; border:1.5px solid var(--hair); }
+.vA .bar { height:10px; border-radius:99px; background:#E4E1DA; overflow:hidden; }
+.vA .bar span { display:block; height:100%; width:64%; border-radius:99px; background:linear-gradient(90deg, var(--accent), #F0CB6A); }
+.vA .seg i { border-radius:99px; } .vA .seg { height:8px; }
+.vA .ring { background: radial-gradient(closest-side, var(--surface) 76%, transparent 77%), conic-gradient(var(--pass) calc(var(--p)*1%), #E4E1DA 0); }
+
+/* =============================================================
+   B · NEO-BRUTAL — thick ink outlines, hard offset shadows that
+   collapse on press, square-ish 10px corners, loud and tactile.
+   ============================================================= */
+.vB .b { height:46px; padding:0 20px; border:2.5px solid var(--ink); border-radius:10px; background:var(--raised); box-shadow:4px 4px 0 var(--ink); transition:transform .08s, box-shadow .08s; }
+.vB .b:active { transform:translate(4px,4px); box-shadow:0 0 0 var(--ink); }
+.vB .b.primary { background:var(--accent); }
+.vB .b.ghost { border-color:transparent; box-shadow:none; text-decoration:underline; text-underline-offset:4px; }
+.vB .b.icon { width:46px; padding:0; justify-content:center; background:var(--accent); }
+.vB .b[disabled] { background:#E4E1DA; color:#9a958c; border-color:#9a958c; box-shadow:4px 4px 0 #9a958c; }
+.vB .field > span { font:800 11px var(--display); letter-spacing:.1em; text-transform:uppercase; color:var(--ink); }
+.vB .field input { height:46px; padding:0 14px; border:2.5px solid var(--ink); border-radius:10px; background:var(--raised); }
+.vB .field.focus input { box-shadow:4px 4px 0 var(--accent); }
+.vB .dd-btn { height:46px; padding:0 14px; border:2.5px solid var(--ink); border-radius:10px; background:var(--raised); box-shadow:4px 4px 0 var(--ink); }
+.vB .menu { background:var(--raised); border:2.5px solid var(--ink); border-radius:10px; box-shadow:6px 6px 0 var(--ink); }
+.vB .menu li.on { background:var(--accent); border-radius:6px; }
+.vB .chip { border:2px solid var(--ink); border-radius:8px; font-family:var(--display); text-transform:uppercase; font-size:11px; letter-spacing:.06em; }
+.vB .chip.pass { background:#7EE08E; } .vB .chip.fail { background:#FF8A8A; } .vB .chip.flaky { background:#FFC29E; } .vB .chip.skip { background:#E4E1DA; } .vB .chip.run { background:#9CC7FF; }
+.vB .chip i { display:none; }
+.vB .kpi { background:var(--accent); border:2.5px solid var(--ink); border-radius:12px; padding:18px 20px; box-shadow:6px 6px 0 var(--ink); }
+.vB .kpi .k, .vB .kpi .d { color:var(--ink); }
+.vB .trow { background:var(--raised); border:2.5px solid var(--ink); border-radius:12px; box-shadow:4px 4px 0 var(--ink); }
+.vB .bar { height:22px; border:2.5px solid var(--ink); border-radius:8px; background:var(--raised); overflow:hidden; }
+.vB .bar span { display:block; height:100%; width:64%; background:repeating-linear-gradient(-45deg, var(--accent) 0 10px, #F0CB6A 10px 20px); border-inline-end:2.5px solid var(--ink); }
+.vB .seg { height:16px; border:2.5px solid var(--ink); border-radius:6px; overflow:hidden; gap:0; } .vB .seg i + i { border-inline-start:2.5px solid var(--ink); }
+.vB .ring { border:2.5px solid var(--ink); background: radial-gradient(closest-side, var(--surface) 68%, var(--ink) 69% 72%, transparent 73%), conic-gradient(var(--accent) calc(var(--p)*1%), var(--raised) 0); box-shadow:4px 4px 0 var(--ink); }
+
+/* =============================================================
+   C · GLASS / HDR — frosted translucent surfaces over a warm
+   glow, luminous accent and status colors (P3 where supported).
+   ============================================================= */
+.vC { background: radial-gradient(60% 80% at 15% 10%, rgba(226,181,71,.55), transparent 60%), radial-gradient(50% 70% at 95% 100%, rgba(37,125,224,.25), transparent 60%), #1A1916; color:#F3F1EC; border-color:#000; }
+.vC > header p, .vC h4, .vC .field > span, .vC .kpi .k, .vC .kpi .d, .vC .trow .id { color:rgba(243,241,236,.62); }
+.vC > header .tag { background:#F3F1EC; color:#141414; }
+.vC .b { height:44px; padding:0 22px; border-radius:14px; color:#F3F1EC; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(14px); }
+.vC .b.primary { color:#141414; background:linear-gradient(180deg,#F5D27A,#E2B547); border-color:rgba(255,255,255,.5); box-shadow:0 0 0 1px rgba(226,181,71,.4), 0 8px 28px -6px rgba(226,181,71,.75); }
+.vC .b.ghost { background:none; border-color:transparent; color:rgba(243,241,236,.7); }
+.vC .b.icon { width:44px; padding:0; justify-content:center; color:#141414; background:linear-gradient(180deg,#F5D27A,#E2B547); box-shadow:0 0 22px -2px rgba(226,181,71,.8); }
+.vC .b[disabled] { opacity:.35; box-shadow:none; }
+.vC .field input, .vC .dd-btn { height:46px; padding:0 16px; border-radius:14px; color:#F3F1EC; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(14px); }
+.vC .field input::placeholder { color:rgba(243,241,236,.45); }
+.vC .field.focus input { border-color:rgba(226,181,71,.9); box-shadow:0 0 0 4px rgba(226,181,71,.18), 0 0 24px -4px rgba(226,181,71,.6); }
+.vC .menu { background:rgba(40,38,34,.72); border:1px solid rgba(255,255,255,.14); border-radius:16px; backdrop-filter:blur(18px); box-shadow:0 24px 50px -20px #000; }
+.vC .menu li { border-radius:10px; color:#F3F1EC; } .vC .menu li.on { background:rgba(226,181,71,.22); } .vC .menu li b { color:rgba(243,241,236,.5); }
+.vC .chip { border-radius:10px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); }
+.vC .chip i { box-shadow:0 0 8px 1px currentColor; }
+.vC .chip.pass { color:#5BE36F; } .vC .chip.fail { color:#FF6B6B; } .vC .chip.flaky { color:#FFA877; } .vC .chip.skip { color:#B9B4AA; } .vC .chip.run { color:#6BB0FF; }
+@media (color-gamut: p3) { .vC .chip.pass { color:color(display-p3 .3 .95 .4); } .vC .chip.fail { color:color(display-p3 1 .3 .3); } }
+.vC .kpi, .vC .trow { border-radius:18px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(16px); }
+.vC .kpi { padding:18px 20px; }
+.vC .bar { height:8px; border-radius:99px; background:rgba(255,255,255,.1); overflow:visible; }
+.vC .bar span { display:block; height:100%; width:64%; border-radius:99px; background:linear-gradient(90deg,#E2B547,#FFE29A); box-shadow:0 0 16px 1px rgba(226,181,71,.75); }
+.vC .seg { height:6px; } .vC .seg i { border-radius:99px; box-shadow:0 0 10px -1px currentColor; }
+.vC .ring { background: radial-gradient(closest-side, #1F1D19 80%, transparent 81%), conic-gradient(#5BE36F calc(var(--p)*1%), rgba(255,255,255,.1) 0); filter: drop-shadow(0 0 10px rgba(91,227,111,.45)); }
+
+/* =============================================================
+   D · SWISS MINIMAL — hairlines, square corners, underline fields,
+   type does the work; accent used only as a thin signal.
+   ============================================================= */
+.vD .b { height:40px; padding:0 18px; border-radius:2px; font-size:12px; letter-spacing:.1em; }
+.vD .b.primary { background:var(--ink); color:var(--bg); }
+.vD .b.primary svg { color:var(--accent); }
+.vD .b.secondary { border:1px solid var(--ink); }
+.vD .b.ghost { padding:0 4px; border-bottom:1px solid var(--ink); border-radius:0; height:28px; }
+.vD .b.icon { width:40px; padding:0; justify-content:center; border:1px solid var(--ink); }
+.vD .b[disabled] { background:none; border:1px dashed #B5B0A6; color:#A9A499; }
+.vD .field > span { font:600 11px var(--display); letter-spacing:.12em; text-transform:uppercase; }
+.vD .field input { height:38px; padding:0; border:0; border-bottom:1px solid var(--hair); background:none; border-radius:0; }
+.vD .field.focus input { border-bottom:2px solid var(--ink); }
+.vD .dd-btn { height:38px; padding:0; border:0; border-bottom:1px solid var(--ink); background:none; }
+.vD .menu { background:var(--raised); border:1px solid var(--ink); border-radius:0; padding:0; }
+.vD .menu li { border-bottom:1px solid var(--hair); } .vD .menu li:last-child { border-bottom:0; }
+.vD .menu li.on { box-shadow: inset 3px 0 0 var(--accent); }
+.vD .chip { padding:4px 0; font-size:12px; text-transform:lowercase; gap:8px; }
+.vD .chip i { border-radius:0; width:8px; height:8px; }
+.vD .chip.pass { color:var(--pass); } .vD .chip.fail { color:var(--fail); } .vD .chip.flaky { color:#C9622C; } .vD .chip.skip { color:var(--skip); } .vD .chip.run { color:var(--run); }
+.vD .kpi { border-top:2px solid var(--ink); padding-top:14px; }
+.vD .kpi .v { font-weight:700; }
+.vD .trow { border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); padding:12px 0; }
+.vD .bar { height:2px; background:var(--hair); }
+.vD .bar span { display:block; height:4px; margin-top:-1px; width:64%; background:var(--ink); position:relative; }
+.vD .bar span::after { content:""; position:absolute; inset-inline-end:-1px; top:-4px; width:2px; height:12px; background:var(--accent); }
+.vD .seg { height:14px; gap:2px; } .vD .seg i { opacity:.9; }
+.vD .ring { border-radius:0; width:auto; height:auto; place-items:start; font-size:30px; border-inline-start:2px solid var(--pass); padding-inline-start:12px; }
+
+/* =============================================================
+   E · TACTILE SOFT — raised surfaces with paired light/dark
+   shadows, controls feel pressable; wells for inputs and tracks.
+   ============================================================= */
+.vE { background:#E8E5DF; border-color:transparent; box-shadow: 14px 14px 30px #C9C5BC, -14px -14px 30px #FFFFFF; }
+.vE .b { height:46px; padding:0 22px; border-radius:16px; background:#E8E5DF; box-shadow: 6px 6px 12px #C9C5BC, -6px -6px 12px #FFFFFF; transition: box-shadow .15s; }
+.vE .b:active { box-shadow: inset 5px 5px 10px #C9C5BC, inset -5px -5px 10px #FFFFFF; }
+.vE .b.primary { background:linear-gradient(145deg,#EDC35C,#D9A93B); box-shadow: 6px 6px 14px #C6B07A, -6px -6px 12px #FFFFFF; }
+.vE .b.ghost { box-shadow:none; color:var(--muted); }
+.vE .b.icon { width:46px; padding:0; justify-content:center; border-radius:50%; background:linear-gradient(145deg,#EDC35C,#D9A93B); box-shadow: 6px 6px 14px #C6B07A, -6px -6px 12px #FFFFFF; }
+.vE .b[disabled] { box-shadow: inset 3px 3px 6px #C9C5BC, inset -3px -3px 6px #FFFFFF; color:#A9A499; background:#E8E5DF; }
+.vE .field input, .vE .dd-btn { height:48px; padding:0 18px; border:0; border-radius:16px; background:#E8E5DF; box-shadow: inset 4px 4px 9px #C9C5BC, inset -4px -4px 9px #FFFFFF; }
+.vE .dd-btn { box-shadow: 5px 5px 11px #C9C5BC, -5px -5px 11px #FFFFFF; }
+.vE .field.focus input { box-shadow: inset 4px 4px 9px #C9C5BC, inset -4px -4px 9px #FFFFFF, 0 0 0 2px var(--accent); }
+.vE .menu { background:#E8E5DF; border-radius:18px; box-shadow: 10px 10px 22px #C9C5BC, -10px -10px 22px #FFFFFF; }
+.vE .menu li { border-radius:12px; } .vE .menu li.on { box-shadow: inset 3px 3px 7px #C9C5BC, inset -3px -3px 7px #FFFFFF; }
+.vE .chip { border-radius:12px; background:#E8E5DF; box-shadow: 3px 3px 7px #C9C5BC, -3px -3px 7px #FFFFFF; }
+.vE .chip.pass { color:#08891C; } .vE .chip.fail { color:#C02A2B; } .vE .chip.flaky { color:#C25E2A; } .vE .chip.skip { color:#7D786E; } .vE .chip.run { color:#1F6CC4; }
+.vE .kpi, .vE .trow { border-radius:20px; background:#E8E5DF; box-shadow: 8px 8px 18px #C9C5BC, -8px -8px 18px #FFFFFF; }
+.vE .kpi { padding:18px 20px; }
+.vE .bar { height:14px; border-radius:99px; background:#E8E5DF; box-shadow: inset 3px 3px 6px #C9C5BC, inset -3px -3px 6px #FFFFFF; padding:3px; }
+.vE .bar span { display:block; height:100%; width:64%; border-radius:99px; background:linear-gradient(90deg,#D9A93B,#EDC35C); }
+.vE .seg { height:12px; padding:3px; border-radius:99px; box-shadow: inset 3px 3px 6px #C9C5BC, inset -3px -3px 6px #FFFFFF; gap:2px; } .vE .seg i { border-radius:99px; }
+.vE .ring { background: radial-gradient(closest-side, #E8E5DF 72%, transparent 73%), conic-gradient(var(--pass) calc(var(--p)*1%), #D6D2CA 0); box-shadow: 6px 6px 14px #C9C5BC, -6px -6px 14px #FFFFFF; }
+</style>
+</head>
+<body>
+<h1>Элементы — 5 вариантов</h1>
+<p class="lead">Страницы не меняются: только кнопки, ячейки, инпуты, дропдауны и прогресс. Палитра везде текущая
+(горчичный акцент, тёплый серый, статусные цвета), различается только характер элементов.</p>
+
+<template id="kit">
+  <div class="grid">
+    <div>
+      <h4>Кнопки</h4>
+      <div class="row">
+        <button class="b primary">Run suite <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg></button>
+        <button class="b secondary">All tests <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="b ghost">Cancel</button>
+        <button class="b icon" aria-label="Run"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="b primary" disabled>Disabled</button>
+      </div>
+    </div>
+    <div class="stack">
+      <h4>Инпуты</h4>
+      <label class="field"><span>Branch</span><input value="feature/overtime-minutes"></label>
+      <label class="field focus"><span>Search · focus</span><input placeholder="Search by name or ID…"></label>
+    </div>
+    <div>
+      <h4>Дропдаун</h4>
+      <div class="dd">
+        <div class="dd-btn">All suites <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></div>
+        <ul class="menu"><li class="on">overtime <b>14</b></li><li>money <b>9</b></li><li>http-adapter <b>6</b></li></ul>
+      </div>
+    </div>
+    <div class="span2">
+      <h4>Ячейки</h4>
+      <div class="row" style="margin-bottom:16px">
+        <span class="chip pass"><i></i>passed</span><span class="chip fail"><i></i>failed</span><span class="chip flaky"><i></i>flaky</span><span class="chip skip"><i></i>skipped</span><span class="chip run"><i></i>running</span>
+      </div>
+      <div class="row" style="align-items:stretch; gap:16px">
+        <div class="kpi" style="flex:1"><div class="k">Pass rate</div><div class="v">97.2<small>%</small></div><div class="d">2,569 executions</div></div>
+        <div class="trow" style="flex:2"><div style="min-width:0"><div class="n">test_splits_threshold_minute_5</div><div class="id">tests/payroll-core/test_overtime.py::test_splits…</div></div><span class="chip flaky"><i></i>flaky</span><span class="p">87%</span></div>
+      </div>
+    </div>
+    <div class="stack prog">
+      <h4>Прогресс</h4>
+      <div><div class="top"><span>Running · <b>64%</b></span><span class="mono">58 / 91 · ~1 min</span></div><div class="bar"><span></span></div></div>
+      <div><div class="top"><span>Result</span><span class="mono">81 ✓ · 6 ✗ · 4 skip</span></div>
+        <div class="seg"><i style="flex:81;background:var(--pass);color:var(--pass)"></i><i style="flex:6;background:var(--fail);color:var(--fail)"></i><i style="flex:4;background:var(--skip);color:var(--skip)"></i></div></div>
+      <div class="ring">97%</div>
+    </div>
+  </div>
+</template>
+
+<section class="set vA"><header><span class="tag">A</span><h2>Soft Pill</h2><p>Развитие текущего стиля: спокойные «таблетки», горчичная кнопка с мягким бликом, тонкие рамки полей, пастельные статусы. Минимум риска, максимум аккуратности.</p></header></section>
+<section class="set vB"><header><span class="tag">B</span><h2>Neo-brutal</h2><p>Толстый чёрный контур, жёсткая тень со сдвигом, которая «вдавливается» при клике. Громко, тактильно, отлично держит горчичный акцент. Прогресс — штриховка.</p></header></section>
+<section class="set vC"><header><span class="tag">C</span><h2>Glass / HDR</h2><p>Тёмная тема, матовое стекло поверх тёплого свечения, светящиеся акцент и статусы (на P3/HDR-экранах ярче). Самый «вау» вариант, но тёмный.</p></header></section>
+<section class="set vD"><header><span class="tag">D</span><h2>Swiss minimal</h2><p>Волосяные линии, прямые углы, поля-подчёркивания, статусы — квадратная точка и текст. Работает типографика, акцент — только тонкий сигнал.</p></header></section>
+<section class="set vE"><header><span class="tag">E</span><h2>Tactile Soft</h2><p>Мягкие выпуклые поверхности с парными тенями: кнопки нажимаются «внутрь», поля и шкалы — углубления. Дружелюбно и объёмно, без резких рамок.</p></header></section>
+
+<script>
+  const kit = document.getElementById("kit");
+  document.querySelectorAll(".set").forEach(s => s.appendChild(kit.content.cloneNode(true)));
+</script>
+</body>
+</html>
