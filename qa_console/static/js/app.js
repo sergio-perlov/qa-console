@@ -1094,16 +1094,25 @@ curl -X POST ${esc(location.origin)}/api/hooks/push \\
       return;
     }
     if (changed) $("#drawer").hidden = true;
-    const render = async () => {
+    const first = !S.rendered;
+    S.rendered = true;
+    let started = null;
+    const render = () => started ??= (async () => {  // runs once, whoever calls it first
       if (changed) scrollTo(0, 0);
       try { await pages[name](params, false); }
       catch (e) { page.innerHTML = empty(t("common.loadfail"), esc(e.message)); }
-    };
-    if (document.startViewTransition && motionOn() && changed && document.visibilityState === "visible") {
+    })();
+    // A view transition calls back only when the browser paints a frame. A background tab, a hidden pane or a
+    // headless browser may paint none, which used to leave the page blank: the first page renders directly,
+    // and a transition that has not started within 300 ms is skipped.
+    if (!first && document.startViewTransition && motionOn() && changed && document.visibilityState === "visible") {
       const vt = document.startViewTransition(render);
       vt.ready.catch(() => {});      // a skipped transition is fine: the page still renders
       vt.finished.catch(() => {});
+      const late = setTimeout(() => { if (!started) { vt.skipTransition(); render(); } }, 300);
       await vt.updateCallbackDone.catch(() => {});
+      clearTimeout(late);
+      await render();
     } else await render();
   }
   window.addEventListener("hashchange", () => route(false));
