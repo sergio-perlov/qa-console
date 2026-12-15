@@ -241,3 +241,37 @@ def test_feature_coverage_states(tmp_path):
     assert [s["state"] for s in r["features"][0]["scenarios"]] == ["passing", "failing", "not_run", "gap"]
     assert r["total"] == 50.0 and r["passing_total"] == 25.0
     assert analytics.feature_coverage(None)["configured"] is False
+
+
+# ---------------------------------------------------------------- installation
+def test_installed_package_keeps_data_outside_site_packages(monkeypatch, tmp_path):
+    import qa_console
+    monkeypatch.delenv("QA_CONSOLE_DATA", raising=False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setattr(qa_console, "__file__", str(tmp_path / "site-packages" / "qa_console" / "__init__.py"))
+    assert qa_console.data_dir() == tmp_path / "xdg" / "qa-console"
+
+
+def test_data_dir_env_wins(monkeypatch, tmp_path):
+    import qa_console
+    monkeypatch.setenv("QA_CONSOLE_DATA", str(tmp_path / "d"))
+    assert qa_console.data_dir() == tmp_path / "d"
+
+
+def test_demo_seed_fills_a_fresh_database(tmp_path):
+    from qa_console.demo import seed
+    path = tmp_path / "nested" / "demo.db"
+    seed(path)
+    create_app(str(path))
+    assert db.row("SELECT COUNT(*) n FROM tests")["n"] > 50
+    runs = db.row("SELECT COUNT(*) n FROM runs")["n"]
+    seed(path)  # re-seeding wipes instead of doubling the history
+    create_app(str(path))
+    assert db.row("SELECT COUNT(*) n FROM runs")["n"] == runs
+
+
+def test_cli_version(capsys):
+    from qa_console.__main__ import main
+    with pytest.raises(SystemExit):
+        main(["--version"])
+    assert "qa-console" in capsys.readouterr().out
