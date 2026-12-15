@@ -28,7 +28,17 @@
   };
   const label = st => t("st." + st);
   const pill = (st, cls) => st ? `<span class="pill ${esc(cls || st)}">${icon(ICON[cls || st] || "i-skip")}${esc(label(st))}</span>` : "";
-  const hist = arr => `<span class="hist" aria-label="history">${(arr || []).map(s => `<i class="${esc(s)}" title="${esc(s === "P" ? label("passed") : s === "F" ? label("failed") : label(s))}"></i>`).join("")}</span>`;
+  // history: one tick per run, oldest -> newest. P/F/R from the API (R = failed, then passed on retry)
+  const HIST = { P: "passed", F: "failed", R: "retried" };
+  const hist = arr => {
+    const marks = (arr || []).map(s => HIST[s] || s);
+    if (!marks.length) return `<span class="hist empty" aria-label="history">—</span>`;
+    const bad = marks.filter(m => m === "failed" || m === "error").length;
+    return `<span class="hist" role="img" aria-label="${esc(t("res.history"))}: ${marks.length - bad}/${marks.length}">${marks.map(m =>
+      `<i class="${esc(m)}" title="${esc(label(m))}"></i>`).join("")}</span>`;
+  };
+  const why = x => x.flaky_reason ? `<div class="why">${esc(x.flaky_reason.kind === "retry"
+    ? t("t.why_retry", { run: x.flaky_reason.run }) : t("t.why_flips", { f: Math.round((x.flip_rate || 0) * 100) }))}</div>` : "";
   const short = id => esc(String(id).split("::").pop());
   const nf = (v, d = 0) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString(I18N.locale, { minimumFractionDigits: 0, maximumFractionDigits: d });
   const pct = (v, d = 0) => v == null ? "—" : nf(v, d) + "%";
@@ -664,7 +674,7 @@
         <td>${pill(x.last_status)}</td>
         <td class="clickable" data-test="${esc(x.test_id)}"><div class="tname">${esc(x.name)}</div><div class="tid">${esc(x.test_id)}</div></td>
         <td>${esc(x.suite)}</td><td>${esc(x.area)}</td><td>${(x.markers || []).map(m => `<span class="tag">${esc(m)}</span>`).join("")}</td>
-        <td>${pill(x.class)}</td><td class="num mono">${pct(x.pass_rate)}</td><td class="num mono">${dur(x.avg_duration)}</td>
+        <td>${pill(x.class)}${why(x)}</td><td class="num mono">${pct(x.pass_rate)}</td><td class="num mono">${dur(x.avg_duration)}</td>
         <td>${hist(x.history)}</td>
         <td><button class="play" data-play="${esc(x.test_id)}" title="${esc(t("t.run_one"))}" aria-label="${esc(t("t.run_one"))}">${icon("i-play")}</button></td></tr>`).join("")
         || `<tr><td colspan="11">${empty(t("t.nothing"), t("t.nothing_p"))}</td></tr>`;
@@ -905,6 +915,8 @@
       if (!k.startsWith("--")) continue;
       root.setProperty(k, ["--radius", "--border-w"].includes(k) ? v + "px" : String(v));
     }
+    // the OS "reduce motion" setting wins over the theme: no count-ups, no transitions
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) root.setProperty("--motion", "0");
     // Rubik carries the Hebrew (and Cyrillic) glyphs the Latin display fonts lack
     root.setProperty("--font-display", `"${th.display}", "Rubik", "Arial Black", system-ui, sans-serif`);
     root.setProperty("--font-body", `"${th.body}", "Rubik", "Segoe UI", system-ui, sans-serif`);

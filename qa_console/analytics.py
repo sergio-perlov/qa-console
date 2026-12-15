@@ -156,31 +156,46 @@ def test_health() -> dict[str, dict]:
         " WHERE rn <= ? ORDER BY test_id, id",
         (base, base, FLAKY_WINDOW),
     )
-    retried_ok = {r["test_id"] for r in db.rows(
-        "SELECT DISTINCT a.test_id FROM results a JOIN results b ON a.run_id=b.run_id AND a.test_id=b.test_id"
-        " WHERE a.status='passed' AND a.attempt>1 AND b.status IN ('failed','error') AND a.ts>=?", (_since(30),))}
+    # pass-on-retry inside one run (any branch) is the strongest flakiness signal; remember where
+    retried_ok: dict[str, int] = {r["test_id"]: r["run_id"] for r in db.rows(
+        "SELECT a.test_id, MAX(a.run_id) run_id FROM results a JOIN results b"
+        " ON a.run_id=b.run_id AND a.test_id=b.test_id"
+        " WHERE a.status='passed' AND a.attempt>1 AND b.status IN ('failed','error') AND a.ts>=?"
+        " GROUP BY a.test_id", (_since(30),))}
     by_test: dict[str, list[dict]] = defaultdict(list)
     for h in hist:
         by_test[h["test_id"]].append(h)
 
     out: dict[str, dict] = {}
     for test_id, hs in by_test.items():
-        ok = [h["status"] == "passed" for h in hs]
+        # One entry per run: its final outcome. A run that failed first and passed on retry is "R",
+        # so the history shows the same evidence the class is based on.
+        per_run: dict[int, list[dict]] = defaultdict(list)
+        for h in hs:
+            per_run[h["run_id"]].append(h)
+        marks = []
+        for attempts in per_run.values():
+            final = max(attempts, key=lambda h: h["attempt"] or 1)
+            failed_before = any(h["status"] in ("failed", "error") for h in attempts if h is not final)
+            marks.append("R" if final["status"] == "passed" and failed_before else
+                         "P" if final["status"] == "passed" else "F")
+        ok = [m != "F" for m in marks]
         flips = sum(1 for a, b in zip(ok, ok[1:], strict=False) if a != b)
         flip_rate = flips / (len(ok) - 1) if len(ok) > 1 else 0.0
-        # passed on retry inside the same run = the strongest flakiness signal
-        retry_pass = test_id in retried_ok
+        retry_run = retried_ok.get(test_id)
         pass_rate = 100.0 * sum(ok) / len(ok)
+        reason = None
         if len(ok) >= BROKEN_STREAK and not any(ok[-BROKEN_STREAK:]):
             cls = "broken"
-        elif retry_pass or (any(ok) and not all(ok) and flip_rate >= FLAKY_MIN_FLIP_RATE):
+        elif retry_run or (any(ok) and not all(ok) and flip_rate >= FLAKY_MIN_FLIP_RATE):
             cls = "flaky"
+            reason = {"kind": "retry", "run": retry_run} if retry_run else {"kind": "flips"}
         elif len(ok) < 3:
             cls = "new"
         else:
             cls = "stable"
-        out[test_id] = {"class": cls, "flip_rate": round(flip_rate, 3), "pass_rate": round(pass_rate, 1),
-                        "samples": len(ok), "history": ["P" if x else "F" for x in ok][-12:]}
+        out[test_id] = {"class": cls, "flaky_reason": reason, "flip_rate": round(flip_rate, 3),
+                        "pass_rate": round(pass_rate, 1), "samples": len(ok), "history": marks[-12:]}
     return out
 
 
@@ -191,7 +206,8 @@ def list_tests() -> list[dict]:
     tests = db.rows("SELECT * FROM tests ORDER BY suite, test_id")
     for t in tests:
         h = health.get(t["test_id"]) or {"class": "skipped" if t["last_status"] == "skipped" else "new",
-                                          "flip_rate": 0, "pass_rate": None, "samples": 0, "history": []}
+                                          "flaky_reason": None, "flip_rate": 0, "pass_rate": None, "samples": 0,
+                                          "history": []}
         t.update(h)
         s = stats.get(t["test_id"], {})
         t["avg_duration"] = round(s.get("avg_d") or 0, 3)
@@ -200,6 +216,12 @@ def list_tests() -> list[dict]:
 
 
 # ---------------------------------------------------------------- dashboard
+
+#: The one definition of an "execution" for pass rate everywhere: the final attempt of a test in a run.
+#: A failure that passed on retry counts once, as passed (its flakiness is reported separately).
+FINAL_RESULTS = ("(SELECT * FROM results r WHERE NOT EXISTS (SELECT 1 FROM results x"
+                 " WHERE x.run_id=r.run_id AND x.test_id=r.test_id AND x.attempt>r.attempt))")
+
 
 def _since(days: int) -> str:
     return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
@@ -210,7 +232,7 @@ def overview(days: int = 14) -> dict:
     tests = list_tests()
     classes = Counter(t["class"] for t in tests)
 
-    res = db.rows("SELECT status, COUNT(*) n FROM results WHERE ts>=? GROUP BY status", (since,))
+    res = db.rows(f"SELECT status, COUNT(*) n FROM {FINAL_RESULTS} WHERE ts>=? GROUP BY status", (since,))
     rc = {r["status"]: r["n"] for r in res}
     executed = rc.get("passed", 0) + rc.get("failed", 0) + rc.get("error", 0)
     pass_rate = round(100.0 * rc.get("passed", 0) / executed, 1) if executed else None
@@ -226,7 +248,7 @@ def overview(days: int = 14) -> dict:
     daily = db.rows(
         "SELECT substr(ts,1,10) day,"
         " SUM(status='passed') p, SUM(status IN ('failed','error')) f, SUM(status='skipped') s"
-        " FROM results WHERE ts>=? GROUP BY day ORDER BY day", (since,))
+        f" FROM {FINAL_RESULTS} WHERE ts>=? GROUP BY day ORDER BY day", (since,))
     for d in daily:
         ex = d["p"] + d["f"]
         d["rate"] = round(100.0 * d["p"] / ex, 1) if ex else None
@@ -252,7 +274,7 @@ def overview(days: int = 14) -> dict:
     slowest = sorted(tests, key=lambda t: -t["avg_duration"])[:8]
 
     top_fail = db.rows(
-        "SELECT r.test_id, COUNT(*) n, t.suite, t.area FROM results r JOIN tests t USING(test_id)"
+        f"SELECT r.test_id, COUNT(*) n, t.suite, t.area FROM {FINAL_RESULTS} r JOIN tests t USING(test_id)"
         " WHERE r.status IN ('failed','error') AND r.ts>=? GROUP BY r.test_id ORDER BY n DESC LIMIT 8", (since,))
 
     by_author = db.rows(
@@ -509,12 +531,14 @@ def quality(days: int = 14) -> dict:
 
     def rate_by(expr: str, join: str = "") -> list[dict]:
         rows = db.rows(
-            f"SELECT {expr} name, SUM(r.status='passed') p, SUM(r.status IN ('failed','error')) f"
-            f" FROM results r JOIN runs ON runs.id=r.run_id {join} WHERE r.ts>=? GROUP BY name", (since,))
+            # GROUP BY 1, not by the alias: tests has its own "name" column, which SQLite would pick.
+            f"SELECT {expr} AS name, SUM(r.status='passed') p, SUM(r.status IN ('failed','error')) f"
+            f" FROM {FINAL_RESULTS} r JOIN runs ON runs.id=r.run_id {join} WHERE r.ts>=? GROUP BY 1", (since,))
         for x in rows:
             ex = x["p"] + x["f"]
             x["rate"] = round(100.0 * x["p"] / ex, 1) if ex else None
             x["executed"] = ex
+        rows = [x for x in rows if x["executed"]]  # only-skipped groups have no pass rate
         return sorted(rows, key=lambda x: (x["rate"] is None, x["rate"] if x["rate"] is not None else 0))
 
     ov = overview(days)

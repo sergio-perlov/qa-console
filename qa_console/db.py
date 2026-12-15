@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS results (
 );
 CREATE INDEX IF NOT EXISTS ix_results_test ON results(test_id, id);
 CREATE INDEX IF NOT EXISTS ix_results_run ON results(run_id);
+CREATE INDEX IF NOT EXISTS ix_results_run_test ON results(run_id, test_id, attempt);
 CREATE TABLE IF NOT EXISTS tests (
     test_id     TEXT PRIMARY KEY,
     name        TEXT NOT NULL,

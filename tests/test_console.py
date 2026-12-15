@@ -183,3 +183,31 @@ def test_plugin_reports_xfail_as_skipped_not_passed():
     assert got["t.py::known_bug"] == ("skipped", "XFAIL: demo: float money")
     assert got["t.py::xpass"] == ("passed", "XPASS: flaky fix")
     assert got["t.py::ok"] == ("passed", None)
+
+
+def test_pass_rate_has_one_definition_everywhere(client):
+    """Final attempt per test per run, skipped excluded — same number on every page."""
+    rid = post_run(client)
+    client.post(f"/api/runs/{rid}/results", json=[
+        result("t::a", "failed"), result("t::a", "passed", attempt=2),   # counts once, as passed
+        result("t::b", "failed"), result("t::c", "passed"), result("t::d", "skipped")])
+    client.post(f"/api/runs/{rid}/finish", json={})
+    ov = analytics.overview()
+    q = analytics.quality()
+    assert ov["kpi"]["pass_rate"] == q["kpi"]["pass_rate"] == round(100 * 2 / 3, 1)
+    assert ov["kpi"]["executed"] == 3
+    assert [d["rate"] for d in ov["daily"]] == [ov["kpi"]["pass_rate"]]
+    assert {x["name"]: x["rate"] for x in q["by_suite"]} == {"money": ov["kpi"]["pass_rate"]}
+
+
+def test_history_shows_the_retry_that_makes_a_test_flaky(client):
+    for _ in range(3):
+        rid = post_run(client)
+        client.post(f"/api/runs/{rid}/results", json=result("t::ok", "passed"))
+        client.post(f"/api/runs/{rid}/finish", json={})
+    rid = post_run(client, "feat/x")
+    client.post(f"/api/runs/{rid}/results", json=[result("t::ok", "failed"), result("t::ok", "passed", attempt=2)])
+    client.post(f"/api/runs/{rid}/finish", json={})
+    h = analytics.test_health()["t::ok"]
+    assert h["class"] == "flaky"
+    assert h["flaky_reason"] == {"kind": "retry", "run": rid}

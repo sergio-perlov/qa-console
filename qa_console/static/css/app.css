@@ -220,35 +220,38 @@ a.kpi:hover::after { transform: scaleX(1); }
 .tag.on { background: var(--c-ink); color: var(--c-bg); }
 .tags-end { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
 
-/* ---------- history capsules: glass tube, failures emit light ----------
-   Passes are quiet so the eye goes to what broke. Each capsule has a specular
-   highlight on top; failing/retried ones bloom with an outer glow that is
-   pushed beyond sRGB on HDR / P3 displays. */
+/* ---------- history: a quiet tick strip, failures stand up ----------
+   No track, no glass. One slim tick per run, oldest -> newest. Passes are short ink
+   ticks at low contrast; a failure is a full-height bar in the fail color with a soft
+   bloom (wider-gamut on P3/HDR screens); a pass-on-retry is mid-height in the flaky
+   color. The newest run is drawn at full contrast so "now" is readable at a glance. */
 .hist {
-  display: inline-flex; gap: 3px; vertical-align: middle; padding: 4px 5px; border-radius: 999px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--c-ink) 9%, transparent), color-mix(in oklab, var(--c-ink) 3%, transparent));
-  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--c-ink) 18%, transparent);
+  display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; vertical-align: middle;
 }
+.hist.empty { align-items: center; color: var(--c-muted); font-size: 12px; }
 .hist i {
-  --h: var(--c-pass);
-  width: 6px; height: 18px; border-radius: 999px; position: relative;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.75) 0 14%, rgba(255,255,255,0) 40%),
-    linear-gradient(180deg, color-mix(in oklab, var(--h) 70%, white), var(--h) 55%, color-mix(in oklab, var(--h) 70%, black));
-  opacity: .42;
-  transition: transform calc(.2s * var(--motion)) var(--spring), opacity .2s;
+  --h: var(--c-ink);
+  width: 4px; height: 9px; border-radius: 2px;
+  background: color-mix(in oklab, var(--h) 24%, transparent);
+  transition: height calc(.25s * var(--motion)) var(--spring), background .2s;
 }
-.hist:hover i { opacity: .75; }
-.hist i:hover { transform: scaleY(1.25); opacity: 1; }
-.hist i.F, .hist i.failed, .hist i.error {
-  --h: var(--e-fail); opacity: 1;
-  box-shadow: 0 0 4px 0 var(--e-fail), 0 0 12px 1px color-mix(in oklab, var(--e-fail) 55%, transparent);
-  animation: emit calc(2.6s / max(var(--motion), .01)) ease-in-out infinite;
+.hist i.failed, .hist i.error {
+  --h: var(--e-fail); height: 22px; background: var(--h);
+  box-shadow: 0 0 10px -1px color-mix(in oklab, var(--e-fail) 70%, transparent);
 }
-.hist i.retried, .hist i.flaky { --h: var(--e-flaky); opacity: .95; box-shadow: 0 0 8px color-mix(in oklab, var(--e-flaky) 60%, transparent); }
-.hist i.skipped, .hist i.aborted { --h: var(--c-skip); opacity: .35; height: 10px; align-self: center; }
-.hist i.running, .hist i.queued { --h: var(--e-run); opacity: 1; box-shadow: 0 0 10px var(--e-run); animation: pulse calc(1.2s / max(var(--motion), .01)) infinite; }
-.hist i:last-child { margin-inline-start: 2px; }   /* newest execution sits apart */
+.hist i.retried { --h: var(--e-flaky); height: 15px; background: var(--h); }
+.hist i.skipped, .hist i.aborted { height: 3px; }
+.hist i.running, .hist i.queued {
+  --h: var(--e-run); height: 15px; background: var(--h);
+  animation: pulse calc(1.2s / max(var(--motion), .01)) infinite;
+}
+.hist i:last-child { margin-inline-start: 3px; }
+.hist i.passed:last-child { background: color-mix(in oklab, var(--c-ink) 78%, transparent); }
+.hist:hover i { height: 12px; }
+.hist:hover i.failed, .hist:hover i.error { height: 22px; }
+.hist:hover i.retried { height: 17px; }
+.hist i:hover { filter: brightness(1.15); }
+.why { margin-top: 4px; font-size: 11.5px; color: var(--c-muted); white-space: nowrap; }
 
 /* ---------- live strip ---------- */
 .live { display: flex; flex-direction: column; gap: 10px; }
