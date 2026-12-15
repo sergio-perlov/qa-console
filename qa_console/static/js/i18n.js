@@ -388,7 +388,8 @@
     },
   };
   const LOCALE = { ru: "ru-RU", en: "en-US", he: "he-IL" };
-  let lang = localStorage.getItem("qa-lang") || "ru";
+  const fromUrl = new URLSearchParams(location.search).get("lang");
+  let lang = (fromUrl && D[fromUrl] ? fromUrl : null) || localStorage.getItem("qa-lang") || "ru";
   if (!D[lang]) lang = "ru";
 
   function t(key, params) {

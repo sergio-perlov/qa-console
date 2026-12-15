@@ -1,11 +1,22 @@
 # QA Console
 
+[![CI](https://github.com/sergio-perlov/qa-console/actions/workflows/ci.yml/badge.svg)](https://github.com/sergio-perlov/qa-console/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/flask-3.x-000000?logo=flask&logoColor=white)
+![pytest plugin](https://img.shields.io/badge/pytest-plugin-0A9EDC?logo=pytest&logoColor=white)
+![Live via SSE](https://img.shields.io/badge/live-SSE-E3B854)
+![i18n](https://img.shields.io/badge/i18n-ru%20%7C%20en%20%7C%20he%20(RTL)-555)
+[![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+![Dashboard](docs/screenshots/overview.png)
+
 Live test-management console for a QA director and staff SDETs. Test runs stream results as JSON;
 the dashboard updates on every test, with no page reloads.
 
 Three things it does that typical test dashboards don't:
 
-1. **Money at risk.** A failing payroll test (from [payroll-testkit](../payroll-testkit)) shows what it means in
+1. **Money at risk.** A failing payroll test (from [payroll-testkit](https://github.com/sergio-perlov/payroll-testkit)) shows what it means in
    money: the discrepancy per pay code on the minimal example, by branch, plus a clearly labelled yearly
    extrapolation (`worst gross delta × headcount × pay periods`). Any money discrepancy blocks a release.
 2. **Minimal example → "Reproduce".** The shrunk Hypothesis example is stored with the failure; the console
@@ -19,6 +30,19 @@ Also included: flaky/broken classification (measured on the base branch, pass-on
 known failures per branch, a live strip of the runs in progress, a test catalog with filtering and sorting by
 markers, area, suite and status, testing rooms (test IDs + play), release verification with a gate, coverage
 tracking, and a theme studio (every color, font, radius and motion level is a token; "lock" pins it for the team).
+
+## Screenshots
+
+| Money at risk | Pass rate drill-down |
+|---|---|
+| ![Money at risk](docs/screenshots/money.png) | ![Pass rate](docs/screenshots/quality.png) |
+| **Test catalog** | **Branches & change-based runs** |
+| ![Tests](docs/screenshots/tests.png) | ![Runs](docs/screenshots/runs.png) |
+| **Testing rooms with play, progress and live log** | |
+| ![Testing rooms](docs/screenshots/rooms.png) | |
+
+Screenshots use the synthetic demo history (`scripts/seed_demo.py`). Open any page in another language with
+`?lang=en|ru|he`.
 
 ## Run
 
