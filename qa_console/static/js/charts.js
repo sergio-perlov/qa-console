@@ -54,9 +54,34 @@
     const pts = points.map((p, i) => p.value == null ? null : [x(i), y(p.value)]).filter(Boolean);
     const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
     const area = pts.length > 1 ? `${d}L${pts.at(-1)[0]},${m.t + ih}L${pts[0][0]},${m.t + ih}Z` : "";
-    const goal = opt.goal != null && opt.goal >= yMin
-      ? `<line class="goal" x1="${m.l}" x2="${W - m.r}" y1="${y(opt.goal)}" y2="${y(opt.goal)}"/>`
-        + `<text class="goal-text" x="${W - m.r}" y="${y(opt.goal) - 7}" text-anchor="end">${opt.goalLabel || I18N.t("common.goal")} ${fmt(opt.goal)}</text>` : "";
+    let goal = "";
+    if (opt.goal != null && opt.goal >= yMin) {
+      // Put the label where the series is farthest from it: right or left end, above or below the line.
+      const text = `${opt.goalLabel || I18N.t("common.goal")} ${fmt(opt.goal)}`;
+      const gy = y(opt.goal), bw = text.length * 6.6 + 8, bh = 12, pad = 6;
+      const lineAt = px => {           // series y at screen x (linear between points)
+        if (!pts.length) return null;
+        if (px <= pts[0][0]) return pts[0][1];
+        for (let i = 1; i < pts.length; i++) if (px <= pts[i][0]) {
+          const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+          return y0 + (y1 - y0) * ((px - x0) / (x1 - x0 || 1));
+        }
+        return pts.at(-1)[1];
+      };
+      const spots = [[W - m.r, "end", -1], [W - m.r, "end", 1], [m.l + 4, "start", -1], [m.l + 4, "start", 1]]
+        .map(([ax, anchor, side]) => {
+          const x0 = anchor === "end" ? ax - bw : ax, top = side < 0 ? gy - pad - bh : gy + pad;
+          let clear = Infinity;
+          for (let px = x0 - 6; px <= x0 + bw + 6; px += 3) {   // 6px margin for the end-point dot
+            const ly = lineAt(px);
+            if (ly != null) clear = Math.min(clear, ly < top ? top - ly : ly > top + bh ? ly - top - bh : -1);
+          }
+          return { ax, anchor, ty: side < 0 ? gy - pad - 2 : gy + pad + bh - 2, clear };
+        });
+      const best = spots.reduce((a, b) => (b.clear > a.clear + 4 ? b : a));
+      goal = `<line class="goal" x1="${m.l}" x2="${W - m.r}" y1="${gy}" y2="${gy}"/>`
+        + `<text class="goal-text" x="${best.ax}" y="${best.ty}" text-anchor="${best.anchor}">${text}</text>`;
+    }
     const last = pts.at(-1);
     const uid = "g" + Math.random().toString(36).slice(2, 7);
     el.innerHTML = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.label || "trend"}">
