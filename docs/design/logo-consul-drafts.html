@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>qa consul — logo drafts</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F4F3F0; --ink:#17171A; --muted:#8A877F; --accent:#5148E6; --lav:#B7A6F4; --lav-d:#8E7BE8; --lav-l:#DCD3FB; --skin:#F1D9C4; --gold:#E2B547; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:400 15px/1.5 Inter, system-ui, sans-serif; padding:56px 64px; }
+  .eyebrow { font-weight:600; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-weight:800; font-size:72px; letter-spacing:-.055em; line-height:1; margin:18px 0 12px; }
+  h1 em { font-style:normal; color:var(--accent); }
+  p.lead { font-size:19px; color:var(--muted); max-width:62ch; margin:0 0 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:24px; }
+  .card { background:#fff; border-radius:28px; padding:30px 32px 26px; box-shadow:0 1px 2px rgba(20,18,10,.04),0 18px 40px -24px rgba(20,18,10,.18); }
+  .card .n { font-weight:600; font-size:13px; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+  .card h2 { font-size:22px; letter-spacing:-.02em; margin:6px 0 4px; }
+  .card .d { color:var(--muted); font-size:14.5px; min-height:44px; }
+  .stage { display:flex; align-items:center; gap:22px; margin:22px 0 18px; padding:26px; border-radius:20px; background:var(--bg); }
+  .stage.dark { background:var(--ink); color:#fff; }
+  .stage svg.mark { width:96px; height:96px; flex:none; }
+  .word { font-weight:700; font-size:34px; letter-spacing:-.035em; line-height:1; }
+  .word small { display:block; font-weight:500; font-size:11px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); margin-top:9px; }
+  .sizes { display:flex; align-items:center; gap:18px; }
+  .sizes svg { flex:none; }
+  .fav { width:32px; height:32px; } .fav16 { width:16px; height:16px; } .fav48 { width:48px; height:48px; }
+</style>
+</head>
+<body>
+<span class="eyebrow">qa console · brand</span>
+<h1>The <em>consul</em> of your console</h1>
+<p class="lead">Five drafts: a Roman consul in a lavender cloak, guarding the quality of payroll. Each is shown as a mark with the wordmark, on dark, and at favicon sizes (48 / 32 / 16 px).</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 1. Profile bust with laurel, cloak over the shoulder -->
+    <symbol id="m1" viewBox="0 0 96 96">
+      <rect width="96" height="96" rx="26" fill="#5148E6"/>
+      <path d="M14 96c2-17 12-27 26-30l12-2 10 6c10 3 18 12 20 26z" fill="#B7A6F4"/>
+      <path d="M40 66l12-2 10 6-12 26-22-4c4-10 7-18 12-26z" fill="#8E7BE8"/>
+      <circle cx="62" cy="66" r="4.5" fill="#E2B547"/>
+      <path d="M44 66c0-6-1-10-3-13l15 2c-1 4 0 8 2 11z" fill="#F1D9C4"/>
+      <path d="M58 22c-12 0-20 8-20 19 0 4 1 7 2 9l-3 6c-1 2 1 3 3 3l2 0 1 4c0 2 2 3 4 3h7c5 0 8-3 9-7 6-2 10-9 10-17 0-12-6-20-15-20z" fill="#F1D9C4"/>
+      <path d="M38 36c2-10 10-16 21-16 9 0 15 6 16 15-4-6-10-9-17-8-8 1-14 5-20 9z" fill="#17171A"/>
+      <g fill="#E2B547"><ellipse cx="42" cy="33" rx="4" ry="2" transform="rotate(-40 42 33)"/><ellipse cx="49" cy="27" rx="4" ry="2" transform="rotate(-20 49 27)"/><ellipse cx="57" cy="24" rx="4" ry="2"/><ellipse cx="65" cy="25" rx="4" ry="2" transform="rotate(20 65 25)"/><ellipse cx="72" cy="30" rx="4" ry="2" transform="rotate(45 72 30)"/></g>
+    </symbol>
+
+    <!-- 2. Front-facing minimal: helmet-less head, lavender cloak triangle, check mark brooch -->
+    <symbol id="m2" viewBox="0 0 96 96">
+      <rect width="96" height="96" rx="48" fill="#DCD3FB"/>
+      <path d="M16 90c4-20 18-30 32-30s28 10 32 30z" fill="#8E7BE8"/>
+      <path d="M48 60c-10 0-20 6-26 18l26 12 26-12c-6-12-16-18-26-18z" fill="#B7A6F4"/>
+      <circle cx="48" cy="38" r="15" fill="#F1D9C4"/>
+      <path d="M33 36c0-9 7-15 15-15s15 6 15 15c-3-4-8-6-15-6s-12 2-15 6z" fill="#17171A"/>
+      <circle cx="48" cy="70" r="7" fill="#5148E6"/>
+      <path d="M44.5 70l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- 3. Monogram: Roman "Q" made of a laurel wreath, cloak as the tail -->
+    <symbol id="m3" viewBox="0 0 96 96">
+      <rect width="96" height="96" rx="26" fill="#17171A"/>
+      <circle cx="46" cy="44" r="24" fill="none" stroke="#B7A6F4" stroke-width="9"/>
+      <path d="M56 58c8 6 14 14 18 24-10-2-20-8-26-18z" fill="#8E7BE8"/>
+      <g fill="#E2B547">
+        <ellipse cx="22" cy="40" rx="3.4" ry="1.8" transform="rotate(-70 22 40)"/><ellipse cx="25" cy="30" rx="3.4" ry="1.8" transform="rotate(-45 25 30)"/><ellipse cx="32" cy="22" rx="3.4" ry="1.8" transform="rotate(-25 32 22)"/>
+        <ellipse cx="70" cy="40" rx="3.4" ry="1.8" transform="rotate(70 70 40)"/><ellipse cx="67" cy="30" rx="3.4" ry="1.8" transform="rotate(45 67 30)"/><ellipse cx="60" cy="22" rx="3.4" ry="1.8" transform="rotate(25 60 22)"/>
+      </g>
+    </symbol>
+
+    <!-- 4. Consul seated behind a terminal: the console as a podium -->
+    <symbol id="m4" viewBox="0 0 96 96">
+      <rect width="96" height="96" rx="26" fill="#F4F3F0"/>
+      <path d="M18 74c3-16 14-25 30-25s27 9 30 25z" fill="#B7A6F4"/>
+      <path d="M48 49c-6 0-12 2-16 6l10 19h12l10-19c-4-4-10-6-16-6z" fill="#8E7BE8"/>
+      <circle cx="48" cy="34" r="12" fill="#F1D9C4"/>
+      <path d="M36 32c1-8 6-12 12-12s11 4 12 12c-3-3-7-5-12-5s-9 2-12 5z" fill="#17171A"/>
+      <g fill="#E2B547"><ellipse cx="38" cy="25" rx="3" ry="1.6" transform="rotate(-40 38 25)"/><ellipse cx="44" cy="21" rx="3" ry="1.6" transform="rotate(-15 44 21)"/><ellipse cx="52" cy="21" rx="3" ry="1.6" transform="rotate(15 52 21)"/><ellipse cx="58" cy="25" rx="3" ry="1.6" transform="rotate(40 58 25)"/></g>
+      <rect x="14" y="66" width="68" height="20" rx="6" fill="#5148E6"/>
+      <path d="M22 72l5 4-5 4M31 80h10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- 5. Coin / denarius: profile on a coin edge, lavender cloak, "QA" legend -->
+    <symbol id="m5" viewBox="0 0 96 96">
+      <circle cx="48" cy="48" r="46" fill="#E2B547"/>
+      <circle cx="48" cy="48" r="40" fill="#F4E2A6"/>
+      <circle cx="48" cy="48" r="40" fill="none" stroke="#C99A2E" stroke-width="1.5" stroke-dasharray="2 3"/>
+      <path d="M22 84c3-13 11-20 22-22l10-1 8 5c7 2 12 8 14 15-14 9-38 9-54 3z" fill="#B7A6F4"/>
+      <path d="M44 62l10-1 8 5-9 16-17-2c3-7 5-12 8-18z" fill="#8E7BE8"/>
+      <path d="M47 62c0-5-1-8-2-10l11 1c-1 3 0 6 1 9z" fill="#F1D9C4"/>
+      <path d="M56 26c-9 0-15 6-15 14 0 3 1 5 1 7l-2 4c-1 2 1 2 2 2h2l1 3c0 1 1 2 3 2h5c4 0 6-2 7-5 4-2 7-7 7-13 0-9-4-14-11-14z" fill="#F1D9C4"/>
+      <path d="M41 36c2-7 8-12 16-12 7 0 11 4 12 11-3-4-8-7-13-6-6 1-10 4-15 7z" fill="#17171A"/>
+      <text x="48" y="20" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="8" letter-spacing="2.5" fill="#8A6A18">Q · A</text>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+  <div class="card"><span class="n">Draft 1</span><h2>Profile with laurel</h2><div class="d">A classic bust in profile: laurel wreath, lavender cloak fastened with a gold fibula. The most "Roman" of the five.</div>
+    <div class="stage"><svg class="mark"><use href="#m1"/></svg><div class="word">qa console<small>Payroll · QA console</small></div></div>
+    <div class="stage dark"><svg class="mark"><use href="#m1"/></svg><div class="word">qa console</div></div>
+    <div class="sizes"><svg class="fav48"><use href="#m1"/></svg><svg class="fav"><use href="#m1"/></svg><svg class="fav16"><use href="#m1"/></svg></div></div>
+
+  <div class="card"><span class="n">Draft 2</span><h2>Friendly consul</h2><div class="d">A front-facing figure in a lavender cloak with a violet "passed" check as the brooch. Soft, approachable, reads as a mascot.</div>
+    <div class="stage"><svg class="mark"><use href="#m2"/></svg><div class="word">qa console<small>Payroll · QA console</small></div></div>
+    <div class="stage dark"><svg class="mark"><use href="#m2"/></svg><div class="word">qa console</div></div>
+    <div class="sizes"><svg class="fav48"><use href="#m2"/></svg><svg class="fav"><use href="#m2"/></svg><svg class="fav16"><use href="#m2"/></svg></div></div>
+
+  <div class="card"><span class="n">Draft 3</span><h2>Laurel "Q" monogram</h2><div class="d">No figure: a lavender Q whose tail is the cloak, framed by a gold laurel. Most legible at 16 px, works as an app icon.</div>
+    <div class="stage"><svg class="mark"><use href="#m3"/></svg><div class="word">qa console<small>Payroll · QA console</small></div></div>
+    <div class="stage dark"><svg class="mark"><use href="#m3"/></svg><div class="word">qa console</div></div>
+    <div class="sizes"><svg class="fav48"><use href="#m3"/></svg><svg class="fav"><use href="#m3"/></svg><svg class="fav16"><use href="#m3"/></svg></div></div>
+
+  <div class="card"><span class="n">Draft 4</span><h2>Consul at the console</h2><div class="d">The consul presides from behind a violet terminal with a prompt. Literal console + consul pun, tells the story at a glance.</div>
+    <div class="stage"><svg class="mark"><use href="#m4"/></svg><div class="word">qa console<small>Payroll · QA console</small></div></div>
+    <div class="stage dark"><svg class="mark"><use href="#m4"/></svg><div class="word">qa console</div></div>
+    <div class="sizes"><svg class="fav48"><use href="#m4"/></svg><svg class="fav"><use href="#m4"/></svg><svg class="fav16"><use href="#m4"/></svg></div></div>
+
+  <div class="card"><span class="n">Draft 5</span><h2>Denarius coin</h2><div class="d">The consul minted on a gold coin with a "Q · A" legend: money + Rome, a natural fit for a payroll testing tool.</div>
+    <div class="stage"><svg class="mark"><use href="#m5"/></svg><div class="word">qa console<small>Payroll · QA console</small></div></div>
+    <div class="stage dark"><svg class="mark"><use href="#m5"/></svg><div class="word">qa console</div></div>
+    <div class="sizes"><svg class="fav48"><use href="#m5"/></svg><svg class="fav"><use href="#m5"/></svg><svg class="fav16"><use href="#m5"/></svg></div></div>
+</div>
+</body>
+</html>
