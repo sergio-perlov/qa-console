@@ -91,6 +91,14 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -m pytest && .venv/bin/ruff check .
 ```
 
+Tests, all run in CI:
+
+| Layer | What | Run |
+|---|---|---|
+| API and analytics | ingest, flaky, money, release gate, feature coverage, plugin, attachments, MCP | `pytest` |
+| Launch scenarios | a live console runs real pytest in a small git repo: full run, one test, suite, markers, retest after a fix, release verify (approved / blocked), testing room, push hook in a worktree | `pytest tests/test_scenarios.py` |
+| UI end to end | a real browser clicks the launch controls and checks what the console shows | `pip install -e ".[e2e]" && playwright install chromium && pytest -m e2e` |
+
 Without a repository configured (Settings → Runner), launches are simulated, so you can watch the live
 updates right away.
 

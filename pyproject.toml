@@ -13,6 +13,7 @@ dependencies = ["flask>=3.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+e2e = ["pytest-playwright>=0.5"]
 
 [project.entry-points.pytest11]
 # Inactive unless QA_CONSOLE_URL is set.
@@ -26,6 +27,8 @@ packages = ["qa_console"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["e2e: drives the UI in a real browser (needs the e2e extra and a browser): pytest -m e2e"]
+addopts = "-m 'not e2e'"
 
 [tool.ruff]
 line-length = 120

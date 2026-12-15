@@ -87,7 +87,8 @@ def _workdir(cfg: dict, branch: str) -> str:
         return repo
     if not cfg["use_worktrees"] or branch == current:
         return repo
-    wt = ROOT / "data" / "worktrees" / re.sub(r"[^A-Za-z0-9._-]", "_", branch)
+    # next to the database (the data dir): an installed package must not write into site-packages
+    wt = db.attachments_dir().parent / "worktrees" / re.sub(r"[^A-Za-z0-9._-]", "_", branch)
     if wt.exists():
         gitimpact.git(str(wt), "checkout", "--detach", "--force", branch)
     else:
