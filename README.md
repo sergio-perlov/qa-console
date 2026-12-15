@@ -45,7 +45,7 @@ tracking, and a theme studio (every color, font, radius and motion level is a to
 | ![Feature coverage](docs/screenshots/coverage.png) | ![Money at risk](docs/screenshots/money.png) |
 | **Test catalog: flaky tests with the reason and per-run history** | **Pass rate drill-down** |
 | ![Tests](docs/screenshots/tests.png) | ![Pass rate](docs/screenshots/quality.png) |
-| **Branches & change-based runs** | **Testing rooms: test IDs, tickets, play** |
+| **Branches & change-based runs** | **Testing rooms: one click plays a room, with live progress and log** |
 | ![Runs](docs/screenshots/runs.png) | ![Testing rooms](docs/screenshots/rooms.png) |
 | **Right-to-left out of the box (Hebrew)** | |
 | ![Hebrew RTL](docs/screenshots/overview-he.png) | |
