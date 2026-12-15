@@ -94,6 +94,32 @@ python -m venv .venv && .venv/bin/pip install -e ".[dev]"
 Without a repository configured (Settings → Runner), launches are simulated, so you can watch the live
 updates right away.
 
+## QA agent (Claude Code, Cursor, Codex)
+
+The console is also an MCP server, so a coding agent can do QA with the project's real test history: run what a
+change affects, read failures with their screenshots and traces, and write checks for uncovered scenarios that
+stay in the catalog.
+
+```bash
+qa-console init-agent /path/to/your/repo --url http://127.0.0.1:5000
+# writes .mcp.json (the qa-console MCP server) and .claude/skills/qa-console/SKILL.md
+```
+
+| Tool | What the agent gets |
+|---|---|
+| `qa_overview` | pass rate, flaky and broken tests, money at risk, latest run of every branch |
+| `tests_for_change` | suites a branch or a list of files affects, with the reason per file |
+| `coverage_gaps` | scenarios of `qa-features.toml` with no tests, failing or never run |
+| `run_tests` | runs node ids (a new file too), suites or markers through the console, waits, returns failures with links to screenshots, video and trace |
+| `failure_details` | full message, money discrepancy, minimal failing example, attachments |
+| `list_tests`, `test_history`, `run_status` | catalog health, attempts of one test, a run started earlier |
+| `link_test_to_scenario` | records in `qa-features.toml` that a test checks a scenario, so it counts in feature coverage |
+
+The loop the skill teaches: find a gap → write a pytest-playwright test → `run_tests` → read the failure and its
+screenshots → fix → `link_test_to_scenario`. Every agent run is an ordinary pytest test in your repo: it re-runs in
+CI with no model cost and keeps its history in the console. Runs the agent starts show `agent` as the trigger.
+Manual setup instead of `init-agent`: `claude mcp add qa-console -- qa-console mcp --url http://127.0.0.1:5000`.
+
 ## Send results
 
 From any pytest project (the plugin is stdlib-only and does nothing unless `QA_CONSOLE_URL` is set):
@@ -157,6 +183,7 @@ curl -X POST "$QA_CONSOLE/api/hooks/push" -H 'Content-Type: application/json' \
 | POST | `/api/runs/<id>/results` | one result or a list: `{test_id, status, duration, attempt, suite, area, markers, message, money, example}` |
 | POST | `/api/runs/<id>/finish` | `{status?}`; computed from results if omitted |
 | POST | `/api/runs/<id>/attachments?test_id=&name=&attempt=` | raw file body → stored file of that attempt |
+| GET | `/#/runs?run=<id>` | (UI) opens that run |
 | GET | `/api/attachments/<id>` | the file (`?download=1` to save it) |
 | POST | `/api/runs/<id>/coverage` | `{total, areas: {name: percent}}` |
 | POST | `/api/hooks/push` | `{branch, base?, author?}` → diff, select, launch |

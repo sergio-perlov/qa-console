@@ -1,6 +1,8 @@
 """Tests of the console: ingestion contract, classification, money, impact selection, plugin parsing."""
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from qa_console import analytics, create_app, db, gitimpact, runner
@@ -369,3 +371,135 @@ def test_plugin_attachments_can_be_switched_off(monkeypatch):
     from qa_console.pytest_plugin import Reporter
     monkeypatch.setenv("QA_ATTACH", "off")
     assert Reporter("http://console").attach is False
+
+
+# ---------------------------------------------------------------- MCP server for coding agents
+def mcp_session(lines, console=None):
+    import io
+
+    from qa_console import mcp
+    out = io.StringIO()
+    if console:
+        orig = mcp.Console
+        mcp.Console = lambda url, token=None: console
+    try:
+        mcp.serve("http://x", stdin=io.StringIO("\n".join(json.dumps(m) for m in lines) + "\n"), stdout=out)
+    finally:
+        if console:
+            mcp.Console = orig
+    return [json.loads(x) for x in out.getvalue().splitlines()]
+
+
+def test_mcp_handshake_and_tool_list():
+    r = mcp_session([
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},  # notification: no reply
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 3, "method": "nope"},
+    ])
+    assert [x["id"] for x in r] == [1, 2, 3]
+    assert r[0]["result"]["serverInfo"]["name"] == "qa-console" and "tools" in r[0]["result"]["capabilities"]
+    names = {t["name"] for t in r[1]["result"]["tools"]}
+    assert {"run_tests", "tests_for_change", "coverage_gaps", "failure_details", "link_test_to_scenario"} <= names
+    assert all(t["inputSchema"]["type"] == "object" for t in r[1]["result"]["tools"])
+    assert r[2]["error"]["code"] == -32601
+
+
+class FakeConsole:
+    """Answers like the console: one run that finishes on the second poll with one failure and a screenshot."""
+    url = "http://console"
+
+    def __init__(self):
+        self.polls, self.launched = 0, None
+
+    def link(self, p):
+        return self.url + p
+
+    def call(self, method, path, payload=None, timeout=30):
+        if path == "/launch":
+            self.launched = payload
+            return {"id": 7, "status": "queued"}
+        if path == "/runs/7":
+            self.polls += 1
+            return {"id": 7, "status": "running" if self.polls < 2 else "failed", "branch": "main", "passed": 1,
+                    "failed": 1, "skipped": 0, "duration": 3.2,
+                    "results": [{"id": 70, "test_id": "t::ok", "status": "passed"},
+                                {"id": 71, "test_id": "t::bad", "status": "failed"}]}
+        if path == "/results/71":
+            return {"id": 71, "test_id": "t::bad", "status": "failed", "run_id": 7, "attempt": 1,
+                    "message": "AssertionError: net pay", "attachments": [{"id": 5, "name": "s.png", "kind": "image",
+                                                                        "size": 9}]}
+        raise AssertionError(path)
+
+
+def test_mcp_run_tests_waits_and_returns_failures_with_evidence(monkeypatch):
+    from qa_console import mcp
+    monkeypatch.setattr(mcp.time, "sleep", lambda s: None)
+    fake = FakeConsole()
+    r = mcp_session([{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                      "params": {"name": "run_tests", "arguments": {"test_ids": ["t::ok", "t::bad"]}}}], fake)
+    res = r[0]["result"]
+    assert not res.get("isError")
+    data = res["structuredContent"]
+    assert fake.launched == {"test_ids": ["t::ok", "t::bad"], "trigger": "agent", "author": "qa-agent"}
+    assert (data["status"], data["passed"], data["failed"]) == ("failed", 1, 1)
+    assert data["failures"][0]["attachments"][0]["url"] == "http://console/api/attachments/5"
+    assert json.loads(res["content"][0]["text"])["run_id"] == 7
+
+
+def test_mcp_tool_errors_are_reported_to_the_agent_not_raised():
+    r = mcp_session([{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                      "params": {"name": "run_tests", "arguments": {}}}], FakeConsole())
+    assert r[0]["result"]["isError"] and "test_ids" in r[0]["result"]["content"][0]["text"]
+
+
+CATALOG = """# features
+[[feature]]
+id = "pay"
+name = "Pay"
+scenarios = [
+  { title = "Net pay shown", tests = ["a.py::t1"] },
+  { title = "Empty", tests = [] },
+]
+
+[[feature]]
+id = "other"
+name = "Other"
+scenarios = [
+  { title = "Net pay shown", tests = [] },
+]
+"""
+
+
+@pytest.mark.parametrize("feature, scenario, test_id, what, expect", [
+    ("pay", "Net pay shown", "b.py::t2", "linked", '{ title = "Net pay shown", tests = ["a.py::t1", "b.py::t2"] },'),
+    ("pay", "Empty", "b.py::t2", "linked", '{ title = "Empty", tests = ["b.py::t2"] },'),
+    ("pay", "Net pay shown", "a.py::t1", "already linked", '"a.py::t1"] },'),
+    ("pay", 'Payslip "PDF"', "c.py::t3", "scenario added", r'{ title = "Payslip \"PDF\"", tests = ["c.py::t3"] },'),
+    ("other", "Net pay shown", "z.py::t", "linked", '{ title = "Net pay shown", tests = ["z.py::t"] },'),
+])
+def test_link_test_edits_only_the_right_feature(feature, scenario, test_id, what, expect):
+    import tomllib
+
+    from qa_console.mcp import link_test
+    text, got = link_test(CATALOG, feature, scenario, test_id)
+    assert got == what and expect in text
+    feats = {f["id"]: f for f in tomllib.loads(text)["feature"]}
+    other = "other" if feature == "pay" else "pay"
+    assert feats[other] == {f["id"]: f for f in tomllib.loads(CATALOG)["feature"]}[other]
+
+
+def test_link_test_unknown_feature():
+    from qa_console.mcp import ConsoleError, link_test
+    with pytest.raises(ConsoleError):
+        link_test(CATALOG, "nope", "x", "y")
+
+
+def test_init_agent_writes_mcp_config_and_skill(tmp_path):
+    from qa_console.agent_setup import write_setup
+    (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}))
+    write_setup(tmp_path, "http://qa:5000", ["/usr/bin/qa-console"])
+    cfg = json.loads((tmp_path / ".mcp.json").read_text())["mcpServers"]
+    assert cfg["other"] == {"command": "x"}
+    assert cfg["qa-console"] == {"command": "/usr/bin/qa-console", "args": ["mcp", "--url", "http://qa:5000"]}
+    assert (tmp_path / ".claude/skills/qa-console/SKILL.md").read_text().startswith("---\nname: qa-console")
