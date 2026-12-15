@@ -102,7 +102,8 @@
     return `<div class="bar" role="img" aria-label="${r.passed} passed, ${r.failed} failed">
       <span class="p" style="width:${(r.passed / total) * 100}%"></span><span class="f" style="width:${(r.failed / total) * 100}%"></span><span class="s" style="width:${(r.skipped / total) * 100}%"></span></div>`;
   };
-  const hero = (title, sub, actions = "") => `<header class="hero"><div><h1>${title}<span class="dot"></span></h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="hero-actions">${actions}</div></header>`;
+  const eyebrow = () => esc(((S.settings && S.settings.repo_path) || "").split(/[\\/]/).filter(Boolean).pop() || "QA console");
+  const hero = (title, sub, actions = "") => `<header class="hero"><div><span class="eyebrow">${eyebrow()}</span><h1>${title}<span class="dot"></span></h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="hero-actions">${actions}</div></header>`;
   const empty = (h, p = "") => `<div class="empty"><h3>${h}</h3><p>${p}</p></div>`;
   const arrow = () => icon("i-arrow", "arr");
   const qs = obj => "?" + new URLSearchParams(obj).toString();
@@ -392,8 +393,8 @@
       ${hero(t("ov.title"), t("ov.sub", { tests: nf(k.tests), runs: k.runs, days: o.days, branches: k.branches }),
         `<a class="btn ghost" href="#/tests">${t("ov.alltests")} ${arrow()}</a><a class="btn" href="#/runs">${t("common.run")} ${icon("i-play")}</a>`)}
       <section class="kpis">
-        <a class="card kpi lift" href="#/quality"><div class="label">Pass rate</div><div class="value"><span data-count="${k.pass_rate ?? "x"}" data-dec="1">0</span><small>%</small></div><div class="foot">${t("ov.passrate_foot", { n: nf(k.executed) })}</div>${arrow()}</a>
-        <a class="card kpi accent lift" href="#/money"><div class="label">${icon("i-coin")}${t("ov.money")}</div><div class="value"><span data-count="${k.money_per_example}" data-dec="2">0</span><small>${esc(cur)}</small></div><div class="foot">${t("ov.money_foot", { n: k.money_tests, y: money(k.money_annual, cur) })}</div>${arrow()}</a>
+        <a class="card kpi accent lift" href="#/quality"><div class="label">Pass rate</div><div class="value"><span data-count="${k.pass_rate ?? "x"}" data-dec="1">0</span><small>%</small></div><div class="foot">${t("ov.passrate_foot", { n: nf(k.executed) })}</div>${arrow()}</a>
+        <a class="card kpi lift" href="#/money"><div class="label">${icon("i-coin")}${t("ov.money")}</div><div class="value"><span data-count="${k.money_per_example}" data-dec="2">0</span><small>${esc(cur)}</small></div><div class="foot">${t("ov.money_foot", { n: k.money_tests, y: money(k.money_annual, cur) })}</div>${arrow()}</a>
         <a class="card kpi lift" href="#/tests${qs({ class: "flaky" })}"><div class="label">${icon("i-flaky")}${t("ov.flaky")}</div><div class="value" data-count="${k.flaky}">0</div><div class="foot">${t("common.of", { n: nf(k.tests) })}</div>${arrow()}</a>
         <a class="card kpi lift" href="#/tests${qs({ class: "broken" })}"><div class="label">${icon("i-fail")}${t("ov.broken")}</div><div class="value" data-count="${k.broken}">0</div><div class="foot">${t("ov.broken_foot")}</div>${arrow()}</a>
         <a class="card kpi lift" href="#/runs${qs({ focus: "branches" })}"><div class="label">${icon("i-branch")}${t("ov.reg")}</div><div class="value"><span data-count="${k.failing_branches}">0</span><small>/${k.branches}</small></div><div class="foot">${t("ov.reg_foot")}</div>${arrow()}</a>
@@ -644,7 +645,7 @@
     const uniq = k => [...new Set(tests.flatMap(x => [].concat(x[k] || [])))].sort();
     const count = (k, v) => tests.filter(x => [].concat(x[k] || []).includes(v)).length;
     page.innerHTML = `
-      ${hero(t("t.title"), t("t.sub", { n: tests.length }))}
+      ${hero(`${t("t.word")} <em id="t-num">${tests.length}</em><span class="of">/&nbsp;${tests.length}</span>`, t("t.sub", { n: tests.length }))}
       <div class="card">
         <div class="filters">
           <input class="input search" id="f-q" placeholder="${esc(t("t.search"))}" value="${esc(f.q)}">
@@ -669,6 +670,7 @@
         && (!f.markers.size || (x.markers || []).some(m => f.markers.has(m))));
       if (f.sort) rows.sort((a, b) => { const x = a[f.sort] ?? "", y = b[f.sort] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * f.dir; });
       const shown = rows.slice(0, f.limit);
+      if ($("#t-num")) $("#t-num").textContent = nf(rows.length);
       $("#t-body").innerHTML = shown.map(x => `<tr data-id="${esc(x.test_id)}" class="${S.sel.has(x.test_id) ? "sel" : ""}">
         <td><input type="checkbox" data-sel ${S.sel.has(x.test_id) ? "checked" : ""} aria-label="select"></td>
         <td>${pill(x.last_status)}</td>
@@ -879,18 +881,26 @@
         <div class="fc-big"><b>${pct(f.total, 1)}</b><span>${t("fc.covered")}</span><small>${t("fc.of", { c: f.counts.passing + f.counts.failing, n: f.scenarios })}</small></div>
         <div class="gauges fc-gauges">${FS.map(k => `<span class="fs-${k}"><b>${f.counts[k]}</b><span>${t("fc." + k)}</span></span>`).join("")}</div>
       </div>
-      <div class="fc-list">${f.features.map(x => `
-        <details class="fc-row">
-          <summary><span class="fc-name"><b>${esc(x.name)}</b>${x.owner ? `<small>${esc(x.owner)}</small>` : ""}</span>
-            <span class="fc-bar">${seg(x.counts)}</span>
-            <span class="fc-pct">${pct(x.percent)}</span><span class="fc-n small muted">${t("fc.scen", { c: x.counts.passing + x.counts.failing, n: x.total })}</span></summary>
+      <div class="fc-grid">${f.features.map(x => {
+        const c = x.counts, badge = c.failing ? ["failed", t("fc.n_failing", { n: c.failing })]
+          : c.gap ? ["skipped", t("fc.n_gap", { n: c.gap })] : c.not_run ? ["skipped", t("fc.n_not_run", { n: c.not_run })]
+          : ["passed", t("fc.all_green")];
+        return `
+        <details class="card fc-card">
+          <summary>
+            <div class="fc-top"><h3>${esc(x.name)}</h3><span class="pill ${badge[0]}">${badge[1]}</span></div>
+            <div class="fc-num"><b>${Math.round(x.percent ?? 0)}</b><small>%</small><span>${t("fc.scen", { c: c.passing + c.failing, n: x.total })}</span></div>
+            <div class="fc-bar">${seg(c)}</div>
+            <div class="fc-foot mono">${esc(x.owner || x.id || "")}</div>
+          </summary>
           <ul class="fc-scen">${x.scenarios.map(s => `<li><i class="dot fs-${s.state}"></i><span>${esc(s.title)}
             <span class="small muted">${s.tests.length ? s.tests.map(tt => `<a href="javascript:void 0" data-test="${esc(tt.test_id)}" class="mono">${short(tt.test_id)}</a>`).join(" · ") : t("fc.no_tests")}</span></span>
             <span class="small fc-st fs-${s.state}">${t("fc." + s.state)}</span></li>`).join("")}</ul>
-        </details>`).join("")}</div>`;
+        </details>`; }).join("")}</div>`;
     page.innerHTML = `
       ${hero(t("cv.title"), t("cv.sub"))}
-      <section class="card" style="margin-bottom:22px"><div class="card-head"><div><h3>${t("fc.title")}</h3><div class="sub">${t("fc.sub", { file: f.file })}</div></div></div>${features}</section>
+      <h2 class="section-title">${t("fc.title")}</h2><p class="small muted" style="margin:-6px 0 18px">${t("fc.sub", { file: f.file })}</p>
+      <section style="margin-bottom:40px">${features}</section>
       <h2 class="section-title">${t("fc.code")}</h2><p class="small muted" style="margin:-6px 0 14px">${t("fc.code_sub")}</p>
       <section class="grid g-7-5">
         <div class="card"><div class="card-head"><div><h3>${t("cv.trend")}</h3><div class="sub">${t("cv.trend_sub", { n: c.trend.length })}</div></div></div><div id="cov-trend"></div></div>
@@ -917,15 +927,16 @@
     ["--c-pass", "tok.pass"], ["--c-fail", "tok.fail"], ["--c-flaky", "tok.flaky"], ["--c-skip", "tok.skip"], ["--c-run", "tok.run"],
   ];
   const PRESETS = {
+    editorial: { "--c-bg": "#F4F3F0", "--c-surface": "#FFFFFF", "--c-raised": "#FFFFFF", "--c-ink": "#17171A", "--c-muted": "#8A877F", "--c-border": "#E4E1DA", "--c-hair": "#ECE9E3", "--c-accent": "#5148E6", "--c-accent-ink": "#FFFFFF", "--c-side": "#F4F3F0", "--c-side-ink": "#17171A" },
     mustard: { "--c-bg": "#ECEAE5", "--c-surface": "#F6F5F2", "--c-raised": "#FFFFFF", "--c-ink": "#141414", "--c-muted": "#5F5B54", "--c-border": "#1B1B1B", "--c-hair": "#D6D2CA", "--c-accent": "#E2B547", "--c-accent-ink": "#141414", "--c-side": "#141414", "--c-side-ink": "#F3F1EC" },
     graphite: { "--c-bg": "#121212", "--c-surface": "#1C1C1C", "--c-raised": "#262626", "--c-ink": "#F2F0EB", "--c-muted": "#A39E95", "--c-border": "#3A3A3A", "--c-hair": "#2C2C2C", "--c-accent": "#E2B547", "--c-accent-ink": "#141414", "--c-side": "#0A0A0A", "--c-side-ink": "#F2F0EB" },
     mint: { "--c-bg": "#E6EEEA", "--c-surface": "#F3F7F5", "--c-raised": "#FFFFFF", "--c-ink": "#10201A", "--c-muted": "#4F6159", "--c-border": "#10201A", "--c-hair": "#CBD9D2", "--c-accent": "#3CCB97", "--c-accent-ink": "#08160F", "--c-side": "#10201A", "--c-side-ink": "#EAF4EF" },
     lavender: { "--c-bg": "#ECEAF4", "--c-surface": "#F6F5FB", "--c-raised": "#FFFFFF", "--c-ink": "#17142B", "--c-muted": "#5D5A73", "--c-border": "#17142B", "--c-hair": "#D7D3E8", "--c-accent": "#A58BFF", "--c-accent-ink": "#120E26", "--c-side": "#17142B", "--c-side-ink": "#EEEBFA" },
     coral: { "--c-bg": "#F2ECE8", "--c-surface": "#FAF6F3", "--c-raised": "#FFFFFF", "--c-ink": "#1E1411", "--c-muted": "#6B5A54", "--c-border": "#1E1411", "--c-hair": "#E2D5CE", "--c-accent": "#FF8A65", "--c-accent-ink": "#1E1411", "--c-side": "#1E1411", "--c-side-ink": "#FBEFEA" },
   };
-  const FONTS_D = ["Montserrat", "Unbounded", "Space Grotesk", "Syne", "Manrope", "Rubik"];
+  const FONTS_D = ["Inter", "Montserrat", "Unbounded", "Space Grotesk", "Syne", "Manrope", "Rubik"];
   const FONTS_B = ["Mulish", "Manrope", "Inter", "Nunito Sans", "IBM Plex Sans", "Rubik"];
-  const DEFAULT_THEME = { ...PRESETS.mustard, "--c-pass": "#0AAC23", "--c-fail": "#DC3C3D", "--c-flaky": "#F18A59", "--c-skip": "#9A958C", "--c-run": "#257DE0", display: "Montserrat", body: "Mulish", "--radius": 22, "--border-w": 1.5, "--motion": 1 };
+  const DEFAULT_THEME = { ...PRESETS.editorial, "--c-pass": "#4E9F72", "--c-fail": "#E5484D", "--c-flaky": "#EE8A3C", "--c-skip": "#9C98A6", "--c-run": "#5148E6", display: "Inter", body: "Inter", "--radius": 28, "--border-w": 1, "--motion": 1 };
 
   function applyTheme(th) {
     const root = document.documentElement.style;

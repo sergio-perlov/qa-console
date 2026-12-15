@@ -24,7 +24,9 @@ def config() -> dict:
         "extra_args": db.get_setting("extra_args", "-v -p no:cacheprovider --color=no"),
         "use_worktrees": db.get_setting("use_worktrees", True),
         "max_parallel": int(db.get_setting("max_parallel", 2)),
-        "console_url": db.get_setting("console_url", "http://127.0.0.1:5000"),
+        # the runner lives inside a console process: its runs always report back to that console.
+        # The console_url setting is the address external CI uses, and only the fallback here.
+        "console_url": os.environ.get("QA_CONSOLE_SELF_URL") or db.get_setting("console_url", "http://127.0.0.1:5000"),
     }
 
 

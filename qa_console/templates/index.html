@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QA Console</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23E2B547'/%3E%3Ctext x='16' y='23' font-family='Arial Black,Arial' font-weight='900' font-size='19' text-anchor='middle' fill='%23141414'%3EQ%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link id="font-link" rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Mulish:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&family=Rubik:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
@@ -16,7 +16,7 @@
   <div class="blob blob-b" aria-hidden="true"></div>
 
   <aside class="side">
-    <a class="brand" href="#/overview"><span class="brand-mark">Q</span><span>QA&nbsp;Console<i class="dot"></i></span></a>
+    <a class="brand" href="#/overview"><img class="brand-logo" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="64" height="64"><span class="wordmark">qa&nbsp;console<i class="dot"></i></span><span class="brand-sub">SAQA · Software Automation QA</span></a>
     <nav class="nav"></nav>
     <div class="langs" id="langs"></div>
     <div class="side-foot">

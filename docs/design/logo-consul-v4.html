@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>qa console — consul v4: vexillum and laurel wreaths</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&family=Cinzel:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F4F3F0; --ink:#17171A; --muted:#8A877F; --accent:#5148E6; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:400 15px/1.5 Inter, system-ui, sans-serif; padding:56px 64px; }
+  .eyebrow { font-weight:600; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-weight:800; font-size:64px; letter-spacing:-.055em; line-height:1; margin:18px 0 12px; }
+  h1 em { font-style:normal; color:var(--accent); }
+  p.lead { font-size:18px; color:var(--muted); max-width:70ch; margin:0 0 36px; }
+  .flag { display:grid; grid-template-columns:300px 1fr; gap:32px; align-items:center; background:#fff; border-radius:28px; padding:28px 34px; box-shadow:0 1px 2px rgba(20,18,10,.04),0 18px 40px -24px rgba(20,18,10,.18); margin-bottom:28px; }
+  .flag svg { width:300px; height:300px; background:var(--bg); border-radius:20px; }
+  .grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:20px; }
+  .card { background:#fff; border-radius:28px; padding:24px 22px 20px; box-shadow:0 1px 2px rgba(20,18,10,.04),0 18px 40px -24px rgba(20,18,10,.18); }
+  .n { font-weight:600; font-size:12px; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+  .card h2 { font-size:19px; letter-spacing:-.02em; margin:6px 0 4px; }
+  .d { color:var(--muted); font-size:13.5px; min-height:80px; }
+  .wr { display:grid; place-items:center; background:var(--bg); border-radius:18px; margin:12px 0; }
+  .wr svg { width:100%; height:auto; }
+  .logo { display:grid; place-items:center; background:var(--bg); border-radius:18px; }
+  .logo svg { width:100%; height:auto; }
+  .sizes { display:flex; align-items:center; gap:12px; margin-top:12px; }
+  h3 { font-size:26px; letter-spacing:-.03em; margin:0 0 6px; }
+</style>
+</head>
+<body>
+<span class="eyebrow">qa console · brand · v4</span>
+<h1>Vexillum <em>&amp; laurel</em></h1>
+<p class="lead">The SAQA plaque has become a Roman vexillum: a square banner on a crossbar, with gold fringe and lavender ribbons, under an eagle. Below are five laurel wreaths "like Caesar's": paired leaves along a band. Each wreath is shown on its own, large, and on the consul.</p>
+
+<div class="flag">
+  <svg viewBox="0 0 160 160"><g id="flagHero"></g></svg>
+  <div><span class="n">The standard</span><h3>SAQA vexillum</h3>
+    <div class="d" style="min-height:0">A lavender banner with a gold border and fringe, SAQA in Roman capitals over a small laurel, hanging from a gold crossbar on the staff. The eagle sits on top, and ribbons hang from the crossbar ends. Software Automation Quality Assurance.</div></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const DEFS = `
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7DA80"/><stop offset=".6" stop-color="#E2B547"/><stop offset="1" stop-color="#B07F22"/></linearGradient>
+<linearGradient id="goldL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9952E"/><stop offset=".5" stop-color="#F7DA80"/><stop offset="1" stop-color="#C9952E"/></linearGradient>
+<linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FBF7A"/><stop offset="1" stop-color="#4E8A55"/></linearGradient>
+<linearGradient id="lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBBDFA"/><stop offset="1" stop-color="#9483EC"/></linearGradient>
+<linearGradient id="lavD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A493F0"/><stop offset="1" stop-color="#6E5BD8"/></linearGradient>
+<linearGradient id="toga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E1F4"/></linearGradient>
+<linearGradient id="term" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E56EC"/><stop offset="1" stop-color="#4A40DC"/></linearGradient>`;
+
+// a laurel leaf: pointed ellipse with a midrib, base at 0,0 pointing along +x
+const leaf = (len, w, fill, stroke, rib = true) =>
+  `<path d="M0 0C${len*.3} ${-w} ${len*.7} ${-w} ${len} 0C${len*.7} ${w} ${len*.3} ${w} 0 0z" fill="${fill}" stroke="${stroke}" stroke-width=".45"/>` +
+  (rib ? `<path d="M${len*.08} 0H${len*.86}" stroke="${stroke}" stroke-width=".35" opacity=".7"/>` : "");
+
+/* A Caesar wreath seen from the front: two branches start at the back of the head (by the ears),
+   run up along an arc and meet at the front-top. Leaves come in pairs, pointing back toward the ears. */
+function wreath(o) {
+  const { rx = 22, ry = 15, cy = -4, n = 9, len = 9, w = 3.2, spread = 34, fill = "url(#gold)", stroke = "#9A6E1C",
+          band = true, rows = 1, berries = false, ribbon = false, gem = false, grow = .35, gap = 8 } = o;
+  let s = "";
+  if (ribbon) s += `<path d="M${-rx+2} ${cy+4}c-6 6-9 16-8 26M${-rx+4} ${cy+5}c-2 8-1 18 3 25" stroke="#8E7BE8" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
+                   `<path d="M${rx-2} ${cy+4}c6 6 9 16 8 26M${rx-4} ${cy+5}c2 8 1 18-3 25" stroke="#8E7BE8" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  if (band) s += `<path d="M${-rx} ${cy+3}A${rx} ${ry} 0 0 1 ${rx} ${cy+3}" fill="none" stroke="${stroke}" stroke-width="1.6"/>`;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);                                  // 0 at the ear, 1 at the front-top
+      const th = Math.PI * (1 - t * (90 - gap) / 90 / 2);      // angle on the arc
+      const a = side < 0 ? th : Math.PI - th;
+      const x = rx * Math.cos(a), y = cy + 3 - ry * Math.sin(a);
+      // tangent pointing back toward the ear
+      const tx = side < 0 ? Math.sin(a) : -Math.sin(a), ty = side < 0 ? Math.cos(a) * ry / rx : -Math.cos(a) * ry / rx;
+      const base = Math.atan2(-ty, -tx) * 180 / Math.PI;      // leaves point backward along the branch
+      const k = 1 - grow * t;                                 // leaves shrink toward the front
+      for (let r = 0; r < rows; r++) {
+        const sp = spread + r * 22;
+        for (const d of [-1, 1]) {
+          s += `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(base + d * sp).toFixed(1)}) scale(${(k * (1 - r * .12)).toFixed(3)})">${leaf(len, w, fill, stroke)}</g>`;
+        }
+      }
+      if (berries && i % 2 === 1) s += `<circle cx="${(x + side * -1.5).toFixed(2)}" cy="${(y + 3).toFixed(2)}" r="1.5" fill="#6E5BD8" stroke="#3E2F9E" stroke-width=".3"/>`;
+    }
+  }
+  if (gem) s += `<g transform="translate(0 ${cy + 3 - ry})"><circle r="4.2" fill="url(#gold)" stroke="${stroke}" stroke-width=".6"/><circle r="2.3" fill="#8E7BE8"/></g>`;
+  return s;
+}
+
+const WREATHS = [
+  { name: "Caesar classic", d: "Dense paired leaves on a thin gold band; the two branches nearly meet at the front. Closest to the busts of Caesar.",
+    o: { n: 10, len: 9, w: 3, spread: 30, gap: 6 } },
+  { name: "Triumphal, double row", d: "Two rows of large leaves: a full, lush wreath, as in a triumph. The richest silhouette.",
+    o: { n: 8, len: 10.5, w: 3.6, spread: 26, rows: 2, gap: 10 } },
+  { name: "With lavender ribbons", d: "Classic leaves, with the band tied at the back by lavender ribbons that trail behind the ears, matching the cloak.",
+    o: { n: 9, len: 9, w: 3.1, spread: 32, ribbon: true, gap: 8 } },
+  { name: "Gold and berries", d: "Leaves with small violet berries between the pairs: laurel as it grows, in the brand colours.",
+    o: { n: 9, len: 9.5, w: 3.3, spread: 36, berries: true, gap: 8 } },
+  { name: "Corona with a gem", d: "A slimmer wreath with a lavender gem at the front-centre: a crown, the mark of the one in charge.",
+    o: { n: 8, len: 8.5, w: 2.8, spread: 28, gem: true, gap: 14 } },
+];
+
+// faceless head; the wreath goes over the hair
+const head = w => `
+  <ellipse cx="0" cy="0" rx="17" ry="19" fill="#EFD3BC"/>
+  <path d="M-17-2c-1-13 7-21 17-21s18 8 17 21c-3-5-7-8-10-9l-3 3-3-4-3 3-3-4-3 3-3-4-3 3c-3 1-7 4-10 9z" fill="#2A2420"/>
+  <g transform="translate(0 -4) scale(.86)">${wreath({ ...w, rx: 22, ry: 15, cy: -4 })}</g>`;
+
+const body = `
+  <path d="M-50 44c2-26 16-42 36-46h28c20 4 34 20 36 46z" fill="url(#lavD)"/>
+  <path d="M-40 44c3-22 13-36 28-40h24c15 4 25 18 28 40z" fill="url(#toga)"/>
+  <path d="M-22 8c10 8 22 20 28 36M-12 4c8 10 16 24 18 40" stroke="#CFC6E8" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M8 2c14 2 26 10 32 22 4 7 6 14 6 20H22c-2-16-7-30-14-42z" fill="url(#lav)"/>
+  <path d="M18 10c6 10 9 22 10 34M30 14c6 10 8 20 9 30" stroke="#7D69DE" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/>
+  <circle cx="10" cy="6" r="5" fill="url(#gold)" stroke="#9A6E1C" stroke-width=".8"/><circle cx="10" cy="6" r="1.8" fill="#8E7BE8"/>
+  <path d="M-7-6v8c3 4 11 4 14 0v-8z" fill="#E5C1A3"/>`;
+
+// Roman vexillum: eagle, crossbar, square banner with gold fringe, ribbons; origin = top of the staff
+const vexillum = `
+  <rect x="-1.8" y="0" width="3.6" height="112" rx="1.8" fill="url(#gold)" stroke="#9A6E1C" stroke-width=".5"/>
+  <g transform="translate(0 -4)">
+    <path d="M0-10c2.4 0 4 1.6 4 4l3 1-3 1.6c0 2.4-1.6 4.6-4 4.6s-4-2.2-4-4.6c0-3.2 1.6-6.6 4-6.6z" fill="url(#gold)" stroke="#9A6E1C" stroke-width=".6"/>
+    <path d="M-3-3C-9-11-17-11-22-6c5 0 8 1.6 9.6 4.8-4.8-.8-8.8.8-11.2 4 6.4-1.6 12 0 16 3.2zM3-3C9-11 17-11 22-6c-5 0-8 1.6-9.6 4.8 4.8-.8 8.8.8 11.2 4-6.4-1.6-12 0-16 3.2z" fill="url(#gold)" stroke="#9A6E1C" stroke-width=".6"/>
+  </g>
+  <rect x="-25" y="10" width="50" height="4" rx="2" fill="url(#goldL)" stroke="#9A6E1C" stroke-width=".5"/>
+  <circle cx="-25" cy="12" r="2.6" fill="url(#gold)"/><circle cx="25" cy="12" r="2.6" fill="url(#gold)"/>
+  <path d="M-25 14c-2 8-3 16-2 24M-24 14c1 8 2 15 5 22M25 14c2 8 3 16 2 24M24 14c-1 8-2 15-5 22" stroke="#8E7BE8" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M-20 14h40v40c-4 2-8-1-10 1s-6 3-10 1-6 1-10-1-6 1-10-1z" fill="url(#lavD)" stroke="#9A6E1C" stroke-width="1"/>
+  <path d="M-17 17h34v34" fill="none" stroke="url(#gold)" stroke-width="1"/><path d="M-17 17v34h34" fill="none" stroke="url(#gold)" stroke-width="1"/>
+  <text y="32" text-anchor="middle" font-family="Cinzel, 'Times New Roman', serif" font-weight="900" font-size="9.6" letter-spacing=".6" fill="#FFF0C2">SAQA</text>
+  <g transform="translate(0 46) scale(.32)">${wreath({ n: 6, len: 9, w: 3, spread: 30, rx: 20, ry: 10, cy: 0, band: true, gap: 20 })}</g>
+  <g stroke="url(#gold)" stroke-width="1.4" stroke-linecap="round">${Array.from({ length: 11 }, (_, i) => `<path d="M${-19 + i * 3.8} 55v6"/>`).join("")}</g>
+  <g fill="url(#gold)" stroke="#9A6E1C" stroke-width=".6"><circle cy="76" r="4.6"/><circle cy="88" r="4.6"/></g>`;
+
+const bash = `
+  <rect width="118" height="54" rx="11" fill="url(#term)"/>
+  <path d="M0 11a11 11 0 0 1 11-11h96a11 11 0 0 1 11 11v4H0z" fill="#3B32C2"/>
+  <circle cx="11" cy="7.5" r="2.6" fill="#E5484D"/><circle cx="19.5" cy="7.5" r="2.6" fill="#EE8A3C"/><circle cx="28" cy="7.5" r="2.6" fill="#4E9F72"/>
+  <text x="12" y="35" font-family="'JetBrains Mono', monospace" font-weight="800" font-size="15" fill="#fff">$</text>
+  <text x="27" y="35" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="11" fill="#DCD3FB">saqa run</text>
+  <rect x="12" y="41" width="11" height="3.4" rx="1.2" fill="#fff"/>`;
+
+const consul = w => `
+  <g transform="translate(132 26) scale(.86)">${vexillum}</g>
+  <g transform="translate(70 92)">${body}</g>
+  <g transform="translate(70 64)">${head(w)}</g>
+  <g transform="translate(12 102)">${bash}</g>`;
+
+const svg = (inner, vb = "0 0 160 160", attrs = "") => `<svg xmlns="${NS}" viewBox="${vb}" ${attrs}><defs>${DEFS}</defs>${inner}</svg>`;
+
+document.querySelector(".flag").firstElementChild.outerHTML = svg(`<g transform="translate(80 28) scale(1.05)">${vexillum}</g>`, "0 0 160 160");
+document.getElementById("grid").innerHTML = WREATHS.map((w, i) => `
+  <div class="card"><span class="n">Wreath ${i + 1}</span><h2>${w.name}</h2><div class="d">${w.d}</div>
+    <div class="wr">${svg(`<g transform="translate(60 44) scale(2)">${wreath({ ...w.o, rx: 22, ry: 15, cy: 0 })}</g>`, "0 0 120 80")}</div>
+    <div class="logo">${svg(consul(w.o))}</div>
+    <div class="sizes">${[64, 32].map(px => svg(`<rect width="160" height="160" rx="40" fill="#fff"/>${consul(w.o)}`, "0 0 160 160", `width="${px}" height="${px}"`)).join("")}</div>
+  </div>`).join("");
+</script>
+</body>
+</html>

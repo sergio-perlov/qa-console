@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>qa console — consul logo v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F4F3F0; --ink:#17171A; --muted:#8A877F; --accent:#5148E6; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:400 15px/1.5 Inter, system-ui, sans-serif; padding:56px 64px; }
+  .eyebrow { font-weight:600; font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-weight:800; font-size:72px; letter-spacing:-.055em; line-height:1; margin:18px 0 12px; }
+  h1 em { font-style:normal; color:var(--accent); }
+  p.lead { font-size:19px; color:var(--muted); max-width:66ch; margin:0 0 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:24px; }
+  .card { background:#fff; border-radius:28px; padding:30px 32px 26px; box-shadow:0 1px 2px rgba(20,18,10,.04),0 18px 40px -24px rgba(20,18,10,.18); }
+  .n { font-weight:600; font-size:13px; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+  .card h2 { font-size:22px; letter-spacing:-.02em; margin:6px 0 4px; }
+  .d { color:var(--muted); font-size:14.5px; min-height:44px; }
+  .hero { display:grid; place-items:center; margin:20px 0 16px; padding:20px; border-radius:20px; background:var(--bg); }
+  .hero svg { width:260px; height:260px; }
+  .row { display:flex; align-items:center; gap:18px; padding:18px 20px; border-radius:18px; background:var(--ink); color:#fff; }
+  .row svg { width:64px; height:64px; flex:none; }
+  .word { font-weight:700; font-size:30px; letter-spacing:-.035em; line-height:1; }
+  .word small { display:block; font-weight:500; font-size:10.5px; letter-spacing:.24em; text-transform:uppercase; color:#A9A6B4; margin-top:8px; }
+  .sizes { display:flex; align-items:center; gap:16px; margin-top:16px; }
+  .sizes svg { flex:none; }
+</style>
+</head>
+<body>
+<span class="eyebrow">qa console · brand · v2</span>
+<h1>Senatus <em>Automationis</em><br>Qualitatisque</h1>
+<p class="lead">Detailed drafts. A consul with a gold laurel wreath, a white toga and a lavender cloak, and a legion standard. Instead of SPQR, its plaque reads <b>SAQA</b>: Software Automation Quality Assurance. Each draft is shown large, as a wordmark on dark, and at 64 / 32 / 16 px.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D77A"/><stop offset=".55" stop-color="#E2B547"/><stop offset="1" stop-color="#B8862A"/></linearGradient>
+  <linearGradient id="lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBBDFA"/><stop offset="1" stop-color="#8E7BE8"/></linearGradient>
+  <linearGradient id="lavDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C8AEE"/><stop offset="1" stop-color="#6C59D6"/></linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E1CE"/><stop offset="1" stop-color="#E5C1A3"/></linearGradient>
+  <linearGradient id="toga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E7E3F3"/></linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#7A71F0"/><stop offset="1" stop-color="#4338D8"/></radialGradient>
+
+  <!-- one laurel leaf, pointing right; reused everywhere -->
+  <path id="leaf" d="M0 0c4-4.2 10-4.2 13 0-3 4.2-9 4.2-13 0z"/>
+  <path id="leafVein" d="M1 0h11" />
+
+  <!-- laurel wreath (crown) for the head: two branches meeting at the front -->
+  <g id="wreath">
+    <path d="M-30 6c8-16 22-24 30-24s22 8 30 24" fill="none" stroke="#9C7320" stroke-width="1.8" stroke-linecap="round"/>
+    <g fill="url(#gold)" stroke="#9C7320" stroke-width=".6">
+      <use href="#leaf" transform="translate(-30 6) rotate(186) scale(.95)"/><use href="#leaf" transform="translate(30 6) rotate(-6) scale(.95)"/><use href="#leaf" transform="translate(-27 -1) rotate(202) scale(.95)"/><use href="#leaf" transform="translate(27 -1) rotate(-22) scale(.95)"/><use href="#leaf" transform="translate(-22 -7) rotate(162) scale(.95)"/><use href="#leaf" transform="translate(22 -7) rotate(18) scale(.95)"/><use href="#leaf" transform="translate(-16 -12) rotate(178) scale(.95)"/><use href="#leaf" transform="translate(16 -12) rotate(2) scale(.95)"/><use href="#leaf" transform="translate(-9 -16) rotate(138) scale(.95)"/><use href="#leaf" transform="translate(9 -16) rotate(42) scale(.95)"/><use href="#leaf" transform="translate(-3 -18) rotate(154) scale(.95)"/><use href="#leaf" transform="translate(3 -18) rotate(26) scale(.95)"/>
+    </g>
+    <circle cx="0" cy="-18" r="2.4" fill="#8E7BE8" stroke="#9C7320" stroke-width=".6"/>
+  </g>
+
+  <!-- legion standard: eagle, wreath, SAQA plaque, discs, staff -->
+  <g id="standard">
+    <rect x="-2.2" y="-6" width="4.4" height="150" rx="2" fill="url(#gold)" stroke="#9C7320" stroke-width=".6"/>
+    <!-- eagle -->
+    <g transform="translate(0 -14)">
+      <path d="M0-14c3 0 5 2 5 5l4 1-4 2c0 3-2 6-5 6s-5-3-5-6c0-4 2-8 5-8z" fill="url(#gold)" stroke="#9C7320" stroke-width=".7"/>
+      <path d="M-4-4C-12-14-22-14-28-8c6 0 10 2 12 6-6-1-11 1-14 5 8-2 15 0 20 4zM4-4C12-14 22-14 28-8c-6 0-10 2-12 6 6-1 11 1 14 5-8-2-15 0-20 4z" fill="url(#gold)" stroke="#9C7320" stroke-width=".7"/>
+      <circle cx="2" cy="-10" r=".9" fill="#5B3D0E"/>
+    </g>
+    <!-- wreath ring -->
+    <g transform="translate(0 16)">
+      <circle r="11" fill="none" stroke="#9C7320" stroke-width="1.2"/>
+      <g fill="url(#gold)" stroke="#9C7320" stroke-width=".5">
+        <use href="#leaf" transform="rotate(0) translate(11 0) rotate(100) scale(.55)"/><use href="#leaf" transform="rotate(45) translate(11 0) rotate(100) scale(.55)"/>
+        <use href="#leaf" transform="rotate(90) translate(11 0) rotate(100) scale(.55)"/><use href="#leaf" transform="rotate(135) translate(11 0) rotate(100) scale(.55)"/>
+        <use href="#leaf" transform="rotate(180) translate(11 0) rotate(100) scale(.55)"/><use href="#leaf" transform="rotate(225) translate(11 0) rotate(100) scale(.55)"/>
+        <use href="#leaf" transform="rotate(270) translate(11 0) rotate(100) scale(.55)"/><use href="#leaf" transform="rotate(315) translate(11 0) rotate(100) scale(.55)"/>
+      </g>
+      <circle r="5" fill="#8E7BE8" stroke="#9C7320" stroke-width=".8"/>
+    </g>
+    <!-- plaque -->
+    <g transform="translate(0 46)">
+      <path d="M-26-11h52l-4 11 4 11h-52l4-11z" fill="url(#lavDark)" stroke="#9C7320" stroke-width="1.4"/>
+      <text y="4.8" text-anchor="middle" font-family="Cinzel, 'Times New Roman', serif" font-weight="900" font-size="14" letter-spacing="1.6" fill="#FFF4CF">SAQA</text>
+    </g>
+    <!-- phalerae discs -->
+    <g fill="url(#gold)" stroke="#9C7320" stroke-width=".7">
+      <circle cy="72" r="6"/><circle cy="88" r="6"/><circle cy="104" r="6"/>
+    </g>
+    <g fill="#F6D77A"><circle cy="72" r="2"/><circle cy="88" r="2"/><circle cy="104" r="2"/></g>
+    <!-- lavender ribbons -->
+    <path d="M-3 58c-6 6-10 14-12 22M3 58c6 6 10 14 12 22" stroke="#8E7BE8" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- frontal consul bust (head + toga + cloak), centered at 0,0 = chin -->
+  <g id="bust">
+    <!-- cloak behind shoulders -->
+    <path d="M-74 96c4-38 22-62 50-70l24-4 24 4c28 8 46 32 50 70z" fill="url(#lavDark)"/>
+    <!-- toga body -->
+    <path d="M-60 96c4-30 18-50 40-56h40c22 6 36 26 40 56z" fill="url(#toga)"/>
+    <!-- toga folds (sinus) diagonally across chest -->
+    <path d="M-36 50c16 8 40 28 52 46M-24 44c14 10 32 28 40 52M-6 42c10 12 20 30 24 54" stroke="#CFC8E4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <!-- lavender cloak draped over the left shoulder, with folds -->
+    <path d="M14 34c18 2 34 12 44 28 6 10 9 22 10 34H30c-2-22-8-42-16-62z" fill="url(#lav)"/>
+    <path d="M24 42c8 14 12 32 14 54M36 44c8 14 14 32 16 52M48 52c6 12 10 28 10 44" stroke="#7D69DE" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    <!-- gold fibula -->
+    <circle cx="18" cy="40" r="6.5" fill="url(#gold)" stroke="#9C7320" stroke-width="1"/>
+    <circle cx="18" cy="40" r="2.4" fill="#8E7BE8"/>
+    <!-- neck -->
+    <path d="M-11 6v22c4 6 18 6 22 0V6z" fill="url(#skin)"/>
+    <path d="M-11 24c6 4 16 4 22 0" stroke="#D2A98A" stroke-width="1.4" fill="none"/>
+    <!-- head -->
+    <path d="M0-62c-19 0-30 13-30 32 0 15 6 28 14 34 5 4 10 6 16 6s11-2 16-6c8-6 14-19 14-34 0-19-11-32-30-32z" fill="url(#skin)"/>
+    <!-- ears -->
+    <path d="M-30-30c-6-2-8 4-6 10 2 5 5 7 8 6M30-30c6-2 8 4 6 10-2 5-5 7-8 6" fill="#E5C1A3"/>
+    <!-- short roman hair, combed forward -->
+    <path d="M-31-30c-2-20 10-34 31-34s33 14 31 34c-3-6-6-9-9-10l-3 4-4-6-4 5-4-6-4 5-4-6-4 5-4-6-4 5-3-4c-4 1-7 4-10 10z" fill="#2A2420"/>
+    <!-- brows, eyes, nose, mouth -->
+    <path d="M-17-30c4-3 9-3 12-1M5-31c3-2 8-2 12 1" stroke="#2A2420" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-11" cy="-22" rx="2.6" ry="2" fill="#2A2420"/><ellipse cx="11" cy="-22" rx="2.6" ry="2" fill="#2A2420"/>
+    <path d="M0-24c-1 6-3 12-5 15 2 2 7 2 9 0" stroke="#C39374" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-7 1c4 2 10 2 14 0" stroke="#A86C55" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M-14-8c3 2 3 2 0 4M14-8c-3 2-3 2 0 4" stroke="#E5B596" stroke-width="2" fill="none" opacity=".6"/>
+    <!-- wreath on the head -->
+    <use href="#wreath" transform="translate(0 -40) scale(1.12)"/>
+  </g>
+</defs>
+</svg>
+
+<div class="grid">
+
+  <!-- 1. Consul holding the standard, on violet tile -->
+  <div class="card"><span class="n">Draft 1</span><h2>Consul with the standard</h2>
+    <div class="d">The full emblem: a consul in a laurel crown and lavender cloak, holding the SAQA standard. For the README, the login screen and stickers.</div>
+    <div class="hero"><svg viewBox="0 0 240 240" id="v1">
+      <rect width="240" height="240" rx="60" fill="url(#glow)"/>
+      <circle cx="120" cy="120" r="96" fill="#FFFFFF" opacity=".06"/>
+      <use href="#standard" transform="translate(186 40) scale(.92)"/>
+      <use href="#bust" transform="translate(110 132) scale(.98)"/>
+      <!-- hand gripping the staff -->
+      <path d="M172 168c6-6 16-6 20 0 2 4 0 10-4 12h-14c-4-3-5-8-2-12z" fill="url(#skin)" stroke="#C39374" stroke-width="1"/>
+      <path d="M176 170h14M175 175h15" stroke="#C39374" stroke-width="1.2"/>
+    </svg></div>
+    <div class="row"><svg viewBox="0 0 240 240"><rect width="240" height="240" rx="60" fill="url(#glow)"/><use href="#standard" transform="translate(186 40) scale(.92)"/><use href="#bust" transform="translate(110 132) scale(.98)"/></svg>
+      <div class="word">qa console<small>SAQA · Software Automation QA</small></div></div>
+    <div class="sizes">
+      <svg viewBox="0 0 240 240" width="64" height="64"><rect width="240" height="240" rx="60" fill="url(#glow)"/><use href="#standard" transform="translate(186 40) scale(.92)"/><use href="#bust" transform="translate(110 132) scale(.98)"/></svg>
+      <svg viewBox="0 0 240 240" width="32" height="32"><rect width="240" height="240" rx="60" fill="url(#glow)"/><use href="#standard" transform="translate(186 40) scale(.92)"/><use href="#bust" transform="translate(110 132) scale(.98)"/></svg>
+      <svg viewBox="0 0 240 240" width="16" height="16"><rect width="240" height="240" rx="60" fill="url(#glow)"/><use href="#standard" transform="translate(186 40) scale(.92)"/><use href="#bust" transform="translate(110 132) scale(.98)"/></svg>
+    </div></div>
+
+  <!-- 2. Round seal: bust in a laurel ring with SAQA legend -->
+  <div class="card"><span class="n">Draft 2</span><h2>Senate seal</h2>
+    <div class="d">A round seal: the bust inside a gold laurel ring, with the legend SOFTWARE · AUTOMATION · QUALITY · ASSURANCE around it. Reads as a stamp of quality.</div>
+    <div class="hero"><svg viewBox="0 0 240 240">
+      <defs><path id="ringTop" d="M28 120a92 92 0 0 1 184 0"/><path id="ringBot" d="M18 120a102 102 0 0 0 204 0"/></defs>
+      <circle cx="120" cy="120" r="114" fill="url(#lavDark)"/>
+      <circle cx="120" cy="120" r="106" fill="none" stroke="url(#gold)" stroke-width="3"/>
+      <circle cx="120" cy="120" r="78" fill="#F4F3F0"/>
+      <text font-family="Cinzel, serif" font-weight="700" font-size="13" letter-spacing="2.4" fill="#FFF4CF"><textPath href="#ringTop" startOffset="50%" text-anchor="middle">SOFTWARE · AUTOMATION</textPath></text>
+      <text font-family="Cinzel, serif" font-weight="700" font-size="13" letter-spacing="2.4" fill="#FFF4CF" dy="-2"><textPath href="#ringBot" startOffset="50%" text-anchor="middle">QUALITY · ASSURANCE</textPath></text>
+      <clipPath id="c2"><circle cx="120" cy="120" r="78"/></clipPath>
+      <g clip-path="url(#c2)"><use href="#bust" transform="translate(120 140) scale(.9)"/></g>
+      <circle cx="120" cy="120" r="78" fill="none" stroke="url(#gold)" stroke-width="4"/>
+
+    </svg></div>
+    <div class="d" style="min-height:0">At 32 / 16 px only the inner bust survives; use draft 4 as the favicon with this seal.</div></div>
+
+  <!-- 3. Profile on a denarius, standard crossing behind -->
+  <div class="card"><span class="n">Draft 3</span><h2>Golden denarius</h2>
+    <div class="d">A coin with a beaded edge: the consul's head with a gold wreath, the lavender cloak at the shoulder, the standard behind. Money and Rome in one image.</div>
+    <div class="hero"><svg viewBox="0 0 240 240">
+      <circle cx="120" cy="120" r="114" fill="url(#gold)"/>
+      <circle cx="120" cy="120" r="100" fill="#F7E3A1"/>
+      <circle cx="120" cy="120" r="106" fill="none" stroke="#9C7320" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <use href="#standard" transform="translate(62 46) scale(.8)" opacity=".95"/>
+      <clipPath id="c3"><circle cx="120" cy="120" r="100"/></clipPath>
+      <g clip-path="url(#c3)"><use href="#bust" transform="translate(132 132) scale(.8)"/></g>
+      <defs><path id="arc3" d="M132 40a82 82 0 0 1 80 70"/></defs>
+      <text font-family="Cinzel, serif" font-weight="900" font-size="16" letter-spacing="6" fill="#7A5714" dy="16"><textPath href="#arc3" startOffset="50%" text-anchor="middle">SAQA</textPath></text>
+    </svg></div></div>
+
+  <!-- 4. Standard only: the SAQA standard as an icon -->
+  <div class="card"><span class="n">Draft 4</span><h2>The SAQA standard</h2>
+    <div class="d">Only the standard: eagle, wreath, SAQA plaque and lavender ribbons. The simplest silhouette, so it stays readable as a favicon and app icon.</div>
+    <div class="hero"><svg viewBox="0 0 240 240" id="v4">
+      <rect width="240" height="240" rx="60" fill="#17171A"/>
+      <use href="#standard" transform="translate(120 52) scale(1.25)"/>
+    </svg></div>
+    <div class="sizes">
+      <svg viewBox="0 0 240 240" width="64" height="64"><rect width="240" height="240" rx="60" fill="#17171A"/><use href="#standard" transform="translate(120 52) scale(1.25)"/></svg>
+      <svg viewBox="0 0 240 240" width="32" height="32"><rect width="240" height="240" rx="60" fill="#17171A"/><use href="#standard" transform="translate(120 52) scale(1.25)"/></svg>
+      <svg viewBox="0 0 240 240" width="16" height="16"><rect width="240" height="240" rx="60" fill="#17171A"/><use href="#standard" transform="translate(120 52) scale(1.25)"/></svg>
+    </div></div>
+
+  <!-- 5. Consul at the console: standard planted next to a terminal podium -->
+  <div class="card"><span class="n">Draft 5</span><h2>Consul at the console</h2>
+    <div class="d">The consul presides over a violet console with a <code>&gt;_</code> prompt, the SAQA standard planted beside it. The "console / consul" pun, told in detail.</div>
+    <div class="hero"><svg viewBox="0 0 240 240">
+      <rect width="240" height="240" rx="60" fill="#F4F3F0"/>
+      <use href="#standard" transform="translate(196 34) scale(.82)"/>
+      <use href="#bust" transform="translate(108 118) scale(.86)"/>
+      <rect x="34" y="168" width="148" height="50" rx="12" fill="#5148E6"/>
+      <rect x="34" y="168" width="148" height="10" rx="5" fill="#6C63F0"/>
+      <path d="M52 190l9 7-9 7M68 206h20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#4E9F72"><circle cx="150" cy="197" r="4"/></g><g fill="#E5484D"><circle cx="164" cy="197" r="4"/></g>
+    </svg></div></div>
+
+</div>
+</body>
+</html>
