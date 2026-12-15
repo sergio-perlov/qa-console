@@ -55,12 +55,40 @@ Screenshots use the synthetic demo history (`scripts/seed_demo.py`); the feature
 bugs the toolkit found. Open any page in another language with
 `?lang=en|ru|he`.
 
-## Run
+## Install
+
+**Try it in one command** (two weeks of synthetic history, nothing to configure):
+
+```bash
+pipx install git+https://github.com/sergio-perlov/qa-console && qa-console --demo
+# → http://127.0.0.1:5000
+```
+
+**For a team: Docker.** One container, data in a volume:
+
+```bash
+git clone https://github.com/sergio-perlov/qa-console && cd qa-console
+docker compose up -d                          # → http://localhost:5000
+QA_CONSOLE_ARGS=--demo docker compose up -d   # same, with the demo history
+```
+
+To let the console run your tests, read diffs and show feature coverage, mount the repository under test
+(see the commented `volumes` line in `docker-compose.yml`) and set its path in Settings → Runner.
+Set `QA_CONSOLE_TOKEN` to require a token from CI and the pytest plugin.
+
+| Setting | Default |
+|---|---|
+| `--host` / `QA_CONSOLE_HOST` | `127.0.0.1` (`0.0.0.0` in Docker) |
+| `--port` / `QA_CONSOLE_PORT` | `5000` |
+| `--db` / `QA_CONSOLE_DB` | `<data dir>/qa.db` |
+| `QA_CONSOLE_DATA` (data dir) | `~/.local/share/qa-console`; `./data` in a source checkout; `/data` in Docker |
+
+**From source** (development):
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python scripts/seed_demo.py     # optional: 2 weeks of synthetic history
-.venv/bin/qa-console                       # http://127.0.0.1:5000
+.venv/bin/qa-console --demo                # or without --demo for an empty console
+.venv/bin/python -m pytest && .venv/bin/ruff check .
 ```
 
 Without a repository configured (Settings → Runner), launches are simulated, so you can watch the live
