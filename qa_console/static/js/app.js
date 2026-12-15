@@ -310,7 +310,7 @@
         return `<tr class="${bad ? "row-bad" : ""}"><td>${pill(st)}</td>
         <td><a class="tname link-plain" href="javascript:void 0" data-test="${esc(x.test_id)}">${short(x.test_id)}</a>${x.message ? `<div class="tid">${esc(x.message.split("\n")[0].slice(0, 140))}</div>` : ""}</td>
         <td>${esc(x.suite || "")}</td><td class="num mono">${dur(x.duration)}</td>
-        <td>${bad ? `<button class="btn sm ${x.money ? "" : "ghost"}" data-result="${x.id}">${x.money ? icon("i-coin") : ""}${t("run.inspect")}</button>` : ""}</td></tr>`;
+        <td>${bad || x.attachments ? `<button class="btn sm ${x.money ? "" : "ghost"}" data-result="${x.id}">${x.money ? icon("i-coin") : ""}${x.attachments ? icon("i-clip") : ""}${t("run.inspect")}</button>` : ""}</td></tr>`;
       }).join("")}
       </tbody></table></div>
       <div class="row" style="margin-top:22px"><a class="btn ghost sm" href="/api/runs/${r.id}/log" target="_blank">${t("run.rawlog")} ${arrow()}</a></div>`);
@@ -345,12 +345,29 @@
         <pre class="log" id="repro-code" dir="ltr">${esc(r.repro.code)}</pre>
         <div class="row"><button class="btn sm" data-copy="repro-code">${icon("i-copy")}${t("res.copy_ex")}</button>
         <code class="mono" id="repro-cmd" dir="ltr">${esc(r.repro.command)}</code><button class="icon-btn" data-copy="repro-cmd" title="${esc(t("res.copy_cmd"))}">${icon("i-copy")}</button></div>` : ""}
+      ${evidence(r.attachments || [])}
       <h3 style="margin-top:26px">${t("res.message")}</h3>
       ${r.message ? `<pre class="log" dir="ltr">${esc(r.message)}</pre>` : `<p class="muted">${t("res.no_message")}</p>`}`);
     $$("[data-copy]", $("#drawer-body")).forEach(b => b.addEventListener("click", async () => {
       await navigator.clipboard.writeText($("#" + b.dataset.copy).textContent);
       toast(`${icon("i-check")}<span>${t("common.copied")}</span>`, 1800);
     }));
+  }
+
+  // screenshots, videos, Playwright traces and logs the attempt left behind
+  function evidence(files) {
+    if (!files.length) return "";
+    const url = (a, dl) => `/api/attachments/${a.id}${dl ? "?download=1" : ""}`;
+    const size = n => n < 1024 ? `${n} B` : n < 1048576 ? `${nf(n / 1024, 0)} KB` : `${nf(n / 1048576, 1)} MB`;
+    const by = k => files.filter(a => a.kind === k);
+    const other = files.filter(a => !["image", "video"].includes(a.kind));
+    return `<h3 style="margin-top:26px">${t("att.title")} <span class="small muted">${files.length}</span></h3>
+      ${by("video").map(a => `<video class="att-video" controls preload="metadata" src="${url(a)}"></video>`).join("")}
+      ${by("image").length ? `<div class="att-shots">${by("image").map(a => `<a href="${url(a)}" target="_blank" title="${esc(a.name)}">
+        <img src="${url(a)}" alt="${esc(a.name)}" loading="lazy"></a>`).join("")}</div>` : ""}
+      ${other.length ? `<ul class="list-clean att-files">${other.map(a => `<li><span><b class="mono">${esc(a.name)}</b><br>
+        <span class="small muted">${a.kind === "trace" ? t("att.trace", { cmd: `<code class="mono" dir="ltr">npx playwright show-trace ${esc(a.name)}</code>` }) : esc(a.mime)} · ${size(a.size)}</span></span>
+        <a class="btn sm ghost" href="${url(a, true)}">${t("att.download")}</a></li>`).join("")}</ul>` : ""}`;
   }
 
   async function openTest(id) {
@@ -365,7 +382,7 @@
       <table><thead><tr><th>${t("r.status")}</th><th>${t("br.run")}</th><th>${t("common.branch")}</th><th class="num">${t("run.time")}</th><th>${t("r.when")}</th><th></th></tr></thead><tbody>
       ${h.map(r => `<tr><td>${pill(r.status)}${r.attempt > 1 ? ` <span class="tag">${t("t.attempt", { n: r.attempt })}</span>` : ""}</td><td class="mono">#${r.run_id}</td><td>${esc(r.branch)}</td>
         <td class="num mono">${dur(r.duration)}</td><td class="small muted">${ago(r.ts)}</td>
-        <td>${["failed", "error"].includes(r.status) ? `<button class="btn sm ghost" data-result="${r.id}">${t("run.inspect")}</button>` : ""}</td></tr>`).join("")}</tbody></table>`);
+        <td>${["failed", "error"].includes(r.status) || r.attachments ? `<button class="btn sm ghost" data-result="${r.id}">${r.attachments ? icon("i-clip") : ""}${t("run.inspect")}</button>` : ""}</td></tr>`).join("")}</tbody></table>`);
   }
 
   // global delegated navigation helpers inside pages
@@ -557,6 +574,7 @@
     const branchF = q.get("branch"), authorF = q.get("author");
     const [br, runsAll, sav, tests] = await Promise.all([api("/branches"), api("/runs?limit=60" + (branchF ? "&branch=" + encodeURIComponent(branchF) : "")), api("/savings"), api("/tests")]);
     const runs = authorF ? runsAll.filter(r => (r.author || "—") === authorF) : runsAll;
+    if (!soft && q.get("run")) setTimeout(() => openRun(+q.get("run")));  // deep link: #/runs?run=42
     const suites = [...new Set(tests.map(x => x.suite))].sort();
     const markers = [...new Set(tests.flatMap(x => x.markers || []))].sort();
     const names = [...new Set([...br.git.map(b => b.branch), ...br.branches.map(b => b.branch)])];
@@ -1077,16 +1095,25 @@ curl -X POST ${esc(location.origin)}/api/hooks/push \\
       return;
     }
     if (changed) $("#drawer").hidden = true;
-    const render = async () => {
+    const first = !S.rendered;
+    S.rendered = true;
+    let started = null;
+    const render = () => started ??= (async () => {  // runs once, whoever calls it first
       if (changed) scrollTo(0, 0);
       try { await pages[name](params, false); }
       catch (e) { page.innerHTML = empty(t("common.loadfail"), esc(e.message)); }
-    };
-    if (document.startViewTransition && motionOn() && changed && document.visibilityState === "visible") {
+    })();
+    // A view transition calls back only when the browser paints a frame. A background tab, a hidden pane or a
+    // headless browser may paint none, which used to leave the page blank: the first page renders directly,
+    // and a transition that has not started within 300 ms is skipped.
+    if (!first && document.startViewTransition && motionOn() && changed && document.visibilityState === "visible") {
       const vt = document.startViewTransition(render);
       vt.ready.catch(() => {});      // a skipped transition is fine: the page still renders
       vt.finished.catch(() => {});
+      const late = setTimeout(() => { if (!started) { vt.skipTransition(); render(); } }, 300);
       await vt.updateCallbackDone.catch(() => {});
+      clearTimeout(late);
+      await render();
     } else await render();
   }
   window.addEventListener("hashchange", () => route(false));

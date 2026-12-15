@@ -9,6 +9,13 @@ Environment:
   QA_BRANCH          branch name (default: current git branch)
   QA_CONSOLE_TOKEN   sent as X-QA-Token if the console requires it
   QA_COVERAGE_JSON   path to a `coverage json` report to upload at the end
+  QA_ATTACH          "off" to upload no files
+  QA_ARTIFACTS       folders to watch for files a test leaves, comma-separated
+                     (default: pytest-playwright's --output, else test-results)
+
+Attachments: files that appear or change in the watched folders while a test runs (pytest-playwright's
+screenshots, videos and traces land there at teardown) are uploaded to that attempt of the test, as are
+paths the test names itself: record_property("qa_attach", "path/to/file" or [paths]).
 
 Payroll extras (picked up automatically from a failing test):
   money    the "Payroll discrepancies" report of payroll-testkit (or record_property("qa_money", {...}))
@@ -27,6 +34,7 @@ import queue
 import re
 import subprocess
 import threading
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -52,6 +60,9 @@ class Reporter:
         self.q: queue.Queue = queue.Queue()
         self.worker = threading.Thread(target=self._drain, daemon=True)
         self.failed_requests = 0
+        self.attach = os.environ.get("QA_ATTACH", "").lower() not in ("off", "0", "false", "no")
+        self.watch: list[Path] = []
+        self.before: dict[str, dict[Path, float]] = {}
 
     # -- http
     def call(self, method: str, path: str, payload=None):
@@ -62,19 +73,34 @@ class Reporter:
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read() or b"null")
 
+    def upload(self, path: Path, test_id: str, attempt: int) -> None:
+        qs = urllib.parse.urlencode({"test_id": test_id, "name": path.name, "attempt": attempt})
+        req = urllib.request.Request(f"{self.url}/api/runs/{self.run_id}/attachments?{qs}", method="POST",
+                                     data=path.read_bytes(),
+                                     headers={"Content-Type": "application/octet-stream",
+                                              **({"X-QA-Token": self.token} if self.token else {})})
+        with urllib.request.urlopen(req, timeout=60):
+            pass
+
     def _drain(self):
         while True:
             item = self.q.get()
             if item is None:
                 return
+            if "_file" in item:  # files go one by one, results in batches
+                try:
+                    self.upload(item["_file"], item["test_id"], item["attempt"])
+                except Exception:
+                    self.failed_requests += 1
+                continue
             batch = [item]
             while len(batch) < 50:
                 try:
                     nxt = self.q.get_nowait()
                 except queue.Empty:
                     break
-                if nxt is None:
-                    self.q.put(None)
+                if nxt is None or "_file" in nxt:
+                    self.q.put(nxt)  # keep it for the next round, after this batch
                     break
                 batch.append(nxt)
             try:
@@ -101,6 +127,17 @@ class Reporter:
             session.config.issue_config_time_warning(pytest.PytestWarning(f"qa-console unreachable: {e}"), 2)
             self.run_id = None
             return
+        if self.attach:
+            dirs = os.environ.get("QA_ARTIFACTS")
+            if dirs:
+                names = [d.strip() for d in dirs.split(",") if d.strip()]
+            else:
+                try:
+                    names = [session.config.getoption("output")]  # pytest-playwright's --output
+                except ValueError:
+                    names = ["test-results"]
+            root = Path(str(session.config.rootpath))
+            self.watch = [p if p.is_absolute() else root / p for p in map(Path, names)]
         self.worker.start()
 
     def pytest_collection_modifyitems(self, session, config, items):
@@ -123,6 +160,8 @@ class Reporter:
     def pytest_runtest_logreport(self, report):
         if not self.run_id:
             return
+        if report.when == "teardown" and self.attach:  # Playwright writes video and trace while tearing down
+            self._send_files(report)
         if report.when == "call" or (report.when == "setup" and report.outcome != "passed"):
             outcome = report.outcome
             if outcome == "rerun":
@@ -152,6 +191,34 @@ class Reporter:
                 payload["money"] = props.get("qa_money") or parse_money(text)
                 payload["example"] = props.get("qa_example") or parse_example(text)
             self.q.put(payload)
+
+    # -- attachments
+    def _snapshot(self) -> dict[Path, float]:
+        out = {}
+        for d in self.watch:
+            if d.is_dir():
+                for p in d.rglob("*"):
+                    try:
+                        if p.is_file():
+                            out[p] = p.stat().st_mtime
+                    except OSError:
+                        pass
+        return out
+
+    def pytest_runtest_logstart(self, nodeid, location):
+        if self.run_id and self.watch:
+            self.before[nodeid] = self._snapshot()
+
+    def _send_files(self, report):
+        before = self.before.pop(report.nodeid, None)
+        files = [p for p, m in self._snapshot().items() if before is not None and before.get(p) != m]
+        for key, value in report.user_properties:
+            if key == "qa_attach":
+                files += [Path(v) for v in (value if isinstance(value, (list, tuple)) else [value])]
+        attempt = self.attempts.get(report.nodeid, 1)
+        for p in dict.fromkeys(files):  # unique, in order
+            if p.is_file():
+                self.q.put({"_file": p, "test_id": report.nodeid, "attempt": attempt})
 
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_makereport(self, item, call):
