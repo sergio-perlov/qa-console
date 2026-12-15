@@ -645,7 +645,7 @@
     const uniq = k => [...new Set(tests.flatMap(x => [].concat(x[k] || [])))].sort();
     const count = (k, v) => tests.filter(x => [].concat(x[k] || []).includes(v)).length;
     page.innerHTML = `
-      ${hero(t("t.title"), t("t.sub", { n: tests.length }))}
+      ${hero(`${t("t.word")} <em id="t-num">${tests.length}</em><span class="of">/&nbsp;${tests.length}</span>`, t("t.sub", { n: tests.length }))}
       <div class="card">
         <div class="filters">
           <input class="input search" id="f-q" placeholder="${esc(t("t.search"))}" value="${esc(f.q)}">
@@ -670,6 +670,7 @@
         && (!f.markers.size || (x.markers || []).some(m => f.markers.has(m))));
       if (f.sort) rows.sort((a, b) => { const x = a[f.sort] ?? "", y = b[f.sort] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * f.dir; });
       const shown = rows.slice(0, f.limit);
+      if ($("#t-num")) $("#t-num").textContent = nf(rows.length);
       $("#t-body").innerHTML = shown.map(x => `<tr data-id="${esc(x.test_id)}" class="${S.sel.has(x.test_id) ? "sel" : ""}">
         <td><input type="checkbox" data-sel ${S.sel.has(x.test_id) ? "checked" : ""} aria-label="select"></td>
         <td>${pill(x.last_status)}</td>
@@ -880,18 +881,26 @@
         <div class="fc-big"><b>${pct(f.total, 1)}</b><span>${t("fc.covered")}</span><small>${t("fc.of", { c: f.counts.passing + f.counts.failing, n: f.scenarios })}</small></div>
         <div class="gauges fc-gauges">${FS.map(k => `<span class="fs-${k}"><b>${f.counts[k]}</b><span>${t("fc." + k)}</span></span>`).join("")}</div>
       </div>
-      <div class="fc-list">${f.features.map(x => `
-        <details class="fc-row">
-          <summary><span class="fc-name"><b>${esc(x.name)}</b>${x.owner ? `<small>${esc(x.owner)}</small>` : ""}</span>
-            <span class="fc-bar">${seg(x.counts)}</span>
-            <span class="fc-pct">${pct(x.percent)}</span><span class="fc-n small muted">${t("fc.scen", { c: x.counts.passing + x.counts.failing, n: x.total })}</span></summary>
+      <div class="fc-grid">${f.features.map(x => {
+        const c = x.counts, badge = c.failing ? ["failed", t("fc.n_failing", { n: c.failing })]
+          : c.gap ? ["skipped", t("fc.n_gap", { n: c.gap })] : c.not_run ? ["skipped", t("fc.n_not_run", { n: c.not_run })]
+          : ["passed", t("fc.all_green")];
+        return `
+        <details class="card fc-card">
+          <summary>
+            <div class="fc-top"><h3>${esc(x.name)}</h3><span class="pill ${badge[0]}">${badge[1]}</span></div>
+            <div class="fc-num"><b>${Math.round(x.percent ?? 0)}</b><small>%</small><span>${t("fc.scen", { c: c.passing + c.failing, n: x.total })}</span></div>
+            <div class="fc-bar">${seg(c)}</div>
+            <div class="fc-foot mono">${esc(x.owner || x.id || "")}</div>
+          </summary>
           <ul class="fc-scen">${x.scenarios.map(s => `<li><i class="dot fs-${s.state}"></i><span>${esc(s.title)}
             <span class="small muted">${s.tests.length ? s.tests.map(tt => `<a href="javascript:void 0" data-test="${esc(tt.test_id)}" class="mono">${short(tt.test_id)}</a>`).join(" · ") : t("fc.no_tests")}</span></span>
             <span class="small fc-st fs-${s.state}">${t("fc." + s.state)}</span></li>`).join("")}</ul>
-        </details>`).join("")}</div>`;
+        </details>`; }).join("")}</div>`;
     page.innerHTML = `
       ${hero(t("cv.title"), t("cv.sub"))}
-      <section class="card" style="margin-bottom:22px"><div class="card-head"><div><h3>${t("fc.title")}</h3><div class="sub">${t("fc.sub", { file: f.file })}</div></div></div>${features}</section>
+      <h2 class="section-title">${t("fc.title")}</h2><p class="small muted" style="margin:-6px 0 18px">${t("fc.sub", { file: f.file })}</p>
+      <section style="margin-bottom:40px">${features}</section>
       <h2 class="section-title">${t("fc.code")}</h2><p class="small muted" style="margin:-6px 0 14px">${t("fc.code_sub")}</p>
       <section class="grid g-7-5">
         <div class="card"><div class="card-head"><div><h3>${t("cv.trend")}</h3><div class="sub">${t("cv.trend_sub", { n: c.trend.length })}</div></div></div><div id="cov-trend"></div></div>
