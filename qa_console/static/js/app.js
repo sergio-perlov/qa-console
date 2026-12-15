@@ -574,6 +574,7 @@
     const branchF = q.get("branch"), authorF = q.get("author");
     const [br, runsAll, sav, tests] = await Promise.all([api("/branches"), api("/runs?limit=60" + (branchF ? "&branch=" + encodeURIComponent(branchF) : "")), api("/savings"), api("/tests")]);
     const runs = authorF ? runsAll.filter(r => (r.author || "—") === authorF) : runsAll;
+    if (!soft && q.get("run")) setTimeout(() => openRun(+q.get("run")));  // deep link: #/runs?run=42
     const suites = [...new Set(tests.map(x => x.suite))].sort();
     const markers = [...new Set(tests.flatMap(x => x.markers || []))].sort();
     const names = [...new Set([...br.git.map(b => b.branch), ...br.branches.map(b => b.branch)])];

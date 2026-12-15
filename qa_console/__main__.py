@@ -6,6 +6,15 @@ from . import __version__, create_app, data_dir
 
 
 def main(argv: list[str] | None = None) -> None:
+    import sys
+    args = sys.argv[1:] if argv is None else argv
+    if args[:1] == ["mcp"]:  # qa-console mcp: the MCP server a coding agent starts
+        from .mcp import main as mcp_main
+        return mcp_main(args[1:])
+    if args[:1] == ["init-agent"]:  # qa-console init-agent [repo]: wire Claude Code to this console
+        from .agent_setup import main as setup_main
+        return setup_main(args[1:])
+    argv = args
     ap = argparse.ArgumentParser(prog="qa-console", description="QA Console")
     ap.add_argument("--host", default=os.environ.get("QA_CONSOLE_HOST", "127.0.0.1"),
                     help="0.0.0.0 to accept connections from other machines (Docker does this)")
