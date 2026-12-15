@@ -9,19 +9,26 @@
 [![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=black)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+> **The test dashboard a QA director actually reads.** Which features are covered, what a failing test costs in
+> money, and what change-based CI skipped — live, while the tests run.
+
 ![Dashboard](docs/screenshots/overview.png)
 
-Live test-management console for a QA director and staff SDETs. Test runs stream results as JSON;
-the dashboard updates on every test, with no page reloads.
+Live test-management console for a QA director, project managers and staff SDETs. Test runs stream results as
+JSON; the dashboard updates on every test, with no page reloads. One `pip install`, a pytest plugin, no build step.
 
-Three things it does that typical test dashboards don't:
+What it does that typical test dashboards don't:
 
-1. **Money at risk.** A failing payroll test (from [payroll-testkit](https://github.com/sergio-perlov/payroll-testkit)) shows what it means in
+1. **Feature coverage, not just line coverage.** A small `qa-features.toml` in the tested repo lists features,
+   their scenarios and the tests that check them. The console shows, per feature, which scenarios pass, which
+   fail (a bug found) and which have no test at all — the honest gap list a director and a PM ask for.
+   Line coverage per module sits next to it.
+2. **Money at risk.** A failing payroll test (from [payroll-testkit](https://github.com/sergio-perlov/payroll-testkit)) shows what it means in
    money: the discrepancy per pay code on the minimal example, by branch, plus a clearly labelled yearly
    extrapolation (`worst gross delta × headcount × pay periods`). Any money discrepancy blocks a release.
-2. **Minimal example → "Reproduce".** The shrunk Hypothesis example is stored with the failure; the console
+3. **Minimal example → "Reproduce".** The shrunk Hypothesis example is stored with the failure; the console
    turns it into a ready-to-paste `@example(...)` decorator and a `pytest` command.
-3. **Explainable change-based selection.** `git diff base...branch` → suites, with a reason for every pick
+4. **Explainable change-based selection.** `git diff base...branch` → suites, with a reason for every pick
    (rule, module name, co-failure history, smoke safety net). The console reports what selection saved
    (CI minutes) and what it **missed** (failures a later full run caught). Misses feed the history, so the
    next diff of that file drags the suite in.
@@ -33,15 +40,19 @@ tracking, and a theme studio (every color, font, radius and motion level is a to
 
 ## Screenshots
 
-| Money at risk | Pass rate drill-down |
+| Feature coverage | Money at risk |
 |---|---|
-| ![Money at risk](docs/screenshots/money.png) | ![Pass rate](docs/screenshots/quality.png) |
-| **Test catalog** | **Branches & change-based runs** |
-| ![Tests](docs/screenshots/tests.png) | ![Runs](docs/screenshots/runs.png) |
-| **Testing rooms with play, progress and live log** | |
-| ![Testing rooms](docs/screenshots/rooms.png) | |
+| ![Feature coverage](docs/screenshots/coverage.png) | ![Money at risk](docs/screenshots/money.png) |
+| **Test catalog: flaky tests with the reason and per-run history** | **Pass rate drill-down** |
+| ![Tests](docs/screenshots/tests.png) | ![Pass rate](docs/screenshots/quality.png) |
+| **Branches & change-based runs** | **Testing rooms: test IDs, tickets, play** |
+| ![Runs](docs/screenshots/runs.png) | ![Testing rooms](docs/screenshots/rooms.png) |
+| **Right-to-left out of the box (Hebrew)** | |
+| ![Hebrew RTL](docs/screenshots/overview-he.png) | |
 
-Screenshots use the synthetic demo history (`scripts/seed_demo.py`). Open any page in another language with
+Screenshots use the synthetic demo history (`scripts/seed_demo.py`); the feature-coverage one is a real run of
+[payroll-testkit](https://github.com/sergio-perlov/payroll-testkit) against Frappe HRMS, where the red scenarios are
+bugs the toolkit found. Open any page in another language with
 `?lang=en|ru|he`.
 
 ## Run
