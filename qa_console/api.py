@@ -5,9 +5,9 @@ import json
 import os
 from functools import wraps
 
-from flask import Blueprint, Response, abort, jsonify, request
+from flask import Blueprint, Response, abort, jsonify, request, send_file
 
-from . import analytics, db, events, gitimpact, repro, runner
+from . import analytics, attachments, db, events, gitimpact, repro, runner
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -48,9 +48,11 @@ def tests():
 @bp.get("/tests/history")
 def test_history():
     tid = request.args["id"]
-    return jsonify(db.rows(
-        "SELECT r.*, runs.branch, runs.author FROM results r JOIN runs ON runs.id=r.run_id"
-        " WHERE r.test_id=? ORDER BY r.id DESC LIMIT 50", (tid,)))
+    out = db.rows(
+        "SELECT r.*, runs.branch, runs.author, (SELECT COUNT(*) FROM attachments a WHERE a.run_id=r.run_id"
+        " AND a.test_id=r.test_id AND a.attempt=r.attempt) attachments FROM results r JOIN runs ON runs.id=r.run_id"
+        " WHERE r.test_id=? ORDER BY r.id DESC LIMIT 50", (tid,))
+    return jsonify(out)
 
 
 @bp.get("/runs")
@@ -74,6 +76,9 @@ def run_detail(run_id):
     run["results"] = db.rows(
         "SELECT r.*, t.suite, t.area FROM results r LEFT JOIN tests t USING(test_id)"
         " WHERE run_id=? ORDER BY r.id", (run_id,))
+    files = attachments.counts_of_run(run_id)
+    for r in run["results"]:
+        r["attachments"] = files.get((r["test_id"], r["attempt"]), 0)
     return jsonify(run)
 
 
@@ -104,7 +109,30 @@ def result_detail(result_id):
                " LEFT JOIN tests t USING(test_id) JOIN runs ON runs.id=r.run_id WHERE r.id=?",
                (result_id,)) or abort(404)
     r["repro"] = repro.snippet(r) if r.get("example") else None
+    r["attachments"] = attachments.of_result(r["run_id"], r["test_id"], r["attempt"])
     return jsonify(r)
+
+
+@bp.post("/runs/<int:run_id>/attachments")
+@ingest
+def post_attachment(run_id):
+    """Raw file body; test_id, name and attempt in the query string (stdlib-friendly for the plugin)."""
+    db.row("SELECT id FROM runs WHERE id=?", (run_id,)) or abort(404)
+    test_id, name = request.args.get("test_id"), request.args.get("name")
+    if not test_id or not name:
+        abort(400, "test_id and name are required")
+    try:
+        a = attachments.save(run_id, test_id, int(request.args.get("attempt", 1)), name, request.get_data())
+    except ValueError as e:
+        abort(413, str(e))
+    return jsonify(a), 201
+
+
+@bp.get("/attachments/<int:aid>")
+def get_attachment(aid):
+    a = attachments.get(aid) or abort(404)
+    return send_file(attachments.file_of(a), mimetype=a["mime"], download_name=a["name"],
+                     as_attachment=request.args.get("download") == "1", conditional=True)
 
 
 @bp.get("/active")

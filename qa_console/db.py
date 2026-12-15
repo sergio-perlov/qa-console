@@ -84,6 +84,19 @@ CREATE TABLE IF NOT EXISTS coverage (
     percent REAL NOT NULL,
     ts      TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS attachments (     -- screenshots, videos, traces of one attempt of a test
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id    INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+    test_id   TEXT NOT NULL,
+    attempt   INTEGER NOT NULL DEFAULT 1,
+    name      TEXT NOT NULL,                       -- file name as the test produced it
+    kind      TEXT NOT NULL,                       -- image | video | trace | text | file
+    mime      TEXT NOT NULL,
+    size      INTEGER NOT NULL,
+    path      TEXT NOT NULL,                       -- relative to the attachments dir
+    ts        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_attach ON attachments(run_id, test_id, attempt);
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -92,6 +105,11 @@ CREATE TABLE IF NOT EXISTS settings (
 
 _local = threading.local()
 _path: Path | None = None
+
+
+def attachments_dir() -> Path:
+    """Files live next to the database, so a backup of the data dir carries both."""
+    return _path.parent / "attachments"
 
 
 def now() -> str:

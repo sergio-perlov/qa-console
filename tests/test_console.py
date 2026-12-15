@@ -275,3 +275,97 @@ def test_cli_version(capsys):
     with pytest.raises(SystemExit):
         main(["--version"])
     assert "qa-console" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- attachments
+def attach(c, run_id, test_id, name, data=b"x", attempt=1, **headers):
+    return c.post(f"/api/runs/{run_id}/attachments?test_id={test_id}&name={name}&attempt={attempt}",
+                  data=data, headers=headers)
+
+
+def test_attachment_upload_lists_on_result_and_serves_bytes(client):
+    run = post_run(client)
+    client.post(f"/api/runs/{run}/results", json=result("tests/ui/test_pay.py::test_slip", "failed"))
+    png = b"\x89PNG\r\n\x1a\nfake"
+    a = attach(client, run, "tests/ui/test_pay.py::test_slip", "screenshot.png", png).get_json()
+    attach(client, run, "tests/ui/test_pay.py::test_slip", "trace.zip", b"PK")
+    assert (a["kind"], a["mime"], a["size"]) == ("image", "image/png", len(png))
+    res_id = client.get(f"/api/runs/{run}").get_json()["results"][0]
+    assert res_id["attachments"] == 2
+    detail = client.get(f"/api/results/{res_id['id']}").get_json()
+    assert [x["kind"] for x in detail["attachments"]] == ["image", "trace"]
+    got = client.get(f"/api/attachments/{a['id']}")
+    assert got.data == png and got.mimetype == "image/png"
+    assert "attachment" in client.get(f"/api/attachments/{a['id']}?download=1").headers["Content-Disposition"]
+
+
+def test_attachment_belongs_to_its_attempt(client):
+    run = post_run(client)
+    tid = "tests/ui/test_pay.py::test_flaky"
+    client.post(f"/api/runs/{run}/results", json=[result(tid, "failed", attempt=1), result(tid, "passed", attempt=2)])
+    attach(client, run, tid, "video.webm", attempt=1)
+    hist = {h["attempt"]: h["attachments"] for h in client.get(f"/api/tests/history?id={tid}").get_json()}
+    assert hist == {1: 1, 2: 0}
+
+
+@pytest.mark.parametrize("name, stored", [
+    ("../../etc/passwd", "passwd"), ("C:\\\\x\\\\shot.png", "shot.png"), ("a b?.png", "a_b_.png"), ("..", "file"),
+])
+def test_attachment_name_cannot_escape_storage(client, name, stored):
+    run = post_run(client)
+    a = attach(client, run, "t::x", name).get_json()
+    assert a["name"] == stored and ".." not in a["path"]
+
+
+def test_attachment_kinds():
+    from qa_console.attachments import kind_of
+    assert [kind_of(n) for n in ["s.PNG", "v.webm", "trace.zip", "other.zip", "console.log", "x.bin"]] == \
+        ["image", "video", "trace", "file", "text", "file"]
+    from qa_console.attachments import _mime
+    assert [_mime(n) for n in ["console.log", "net.har", "r.json", "s.png"]] == \
+        ["text/plain", "text/plain", "application/json", "image/png"]
+
+
+def test_attachment_size_limit_and_required_fields(client, monkeypatch):
+    from qa_console import attachments
+    run = post_run(client)
+    monkeypatch.setattr(attachments, "MAX_MB", 0.001)
+    assert attach(client, run, "t::x", "big.png", b"x" * 2000).status_code == 413
+    assert client.post(f"/api/runs/{run}/attachments?name=a.png", data=b"x").status_code == 400
+    assert attach(client, 999, "t::x", "a.png").status_code == 404
+
+
+def test_attachment_upload_needs_token_when_set(client, monkeypatch):
+    run = post_run(client)
+    monkeypatch.setenv("QA_CONSOLE_TOKEN", "s3cret")
+    assert attach(client, run, "t::x", "a.png").status_code == 401
+    assert attach(client, run, "t::x", "a.png", **{"X-QA-Token": "s3cret"}).status_code == 201
+
+
+def test_plugin_sends_files_that_appeared_during_the_test_and_named_ones(tmp_path):
+    from types import SimpleNamespace
+
+    from qa_console.pytest_plugin import Reporter
+    out = tmp_path / "test-results"
+    out.mkdir()
+    (out / "old.png").write_bytes(b"old")  # left by an earlier test: not this test's file
+    named = tmp_path / "console.log"
+    named.write_text("log")
+    rep = Reporter("http://console")
+    rep.run_id, rep.watch, rep.attempts = 1, [out], {"t::a": 2}
+    rep.pytest_runtest_logstart("t::a", None)
+    (out / "t-a").mkdir()
+    (out / "t-a" / "video.webm").write_bytes(b"v")
+    (out / "t-a" / "trace.zip").write_bytes(b"z")
+    rep._send_files(SimpleNamespace(nodeid="t::a", user_properties=[("qa_attach", [str(named), str(named)])]))
+    sent = []
+    while not rep.q.empty():
+        sent.append(rep.q.get())
+    assert sorted(x["_file"].name for x in sent) == ["console.log", "trace.zip", "video.webm"]
+    assert {(x["test_id"], x["attempt"]) for x in sent} == {("t::a", 2)}
+
+
+def test_plugin_attachments_can_be_switched_off(monkeypatch):
+    from qa_console.pytest_plugin import Reporter
+    monkeypatch.setenv("QA_ATTACH", "off")
+    assert Reporter("http://console").attach is False
